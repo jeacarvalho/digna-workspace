@@ -17,6 +17,7 @@ type LedgerRepository interface {
 type DecisionRepository interface {
 	Save(decision *domain.Decision) (int64, error)
 	FindByHash(entityID, hash string) (*domain.Decision, error)
+	FindByID(entityID string, decisionID int64) (*domain.Decision, error)
 	UpdateStatus(entityID string, decisionID int64, status domain.DecisionStatus) error
 	FindByEntity(entityID string) ([]domain.Decision, error)
 }

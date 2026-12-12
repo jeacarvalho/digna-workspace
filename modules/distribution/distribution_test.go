@@ -3,9 +3,12 @@ package distribution_test
 import (
 	"testing"
 
+	"github.com/providentia/digna/core_lume/pkg/governance"
 	"github.com/providentia/digna/distribution/internal/domain"
 	"github.com/providentia/digna/distribution/internal/repository"
 	"github.com/providentia/digna/distribution/internal/service"
+	distribution "github.com/providentia/digna/distribution/pkg/distribution"
+	"github.com/providentia/digna/lifecycle/pkg/lifecycle"
 	"github.com/providentia/digna/reporting/pkg/surplus"
 )
 
@@ -341,6 +344,86 @@ func TestDistribution_FlowComplete(t *testing.T) {
 		t.Log("   - Bloqueia distribuição sem sobra")
 		t.Log("============================================================")
 	})
+}
+
+// TestDistribution_GovernanceAssemblyRepository_Integration exercita a nova
+// NewDistributionService (GOV-02) com o governance.Service real do core_lume:
+// a decisão de assembleia é registrada e persistida em SQLite (via lifecycle)
+// e aprovada através de GovernanceAssemblyRepository — sem nenhum mock.
+func TestDistribution_GovernanceAssemblyRepository_Integration(t *testing.T) {
+	lm := lifecycle.NewSQLiteManagerWithDataDir(t.TempDir())
+	defer func() { _ = lm.CloseAll() }()
+
+	entityID := "Cooperativa_GOV02_Integracao"
+
+	// Serviço público novo: constrói governance.NewService(lm) e
+	// GovernanceAssemblyRepository internamente. O calculator não é usado
+	// neste fluxo (a proposta já recebe o cálculo pronto), por isso nil.
+	distService := distribution.NewDistributionService(lm, entityID, nil)
+
+	// Proposta de distribuição com cálculo já pronto
+	calculation := &distribution.SurplusCalculation{
+		EntityID:     entityID,
+		Period:       "2026-03",
+		TotalSurplus: 100000,
+		ReservaLegal: 10000,
+		FATES:        5000,
+		Distribuivel: 85000,
+		TotalMinutes: 100,
+		Members: []distribution.MemberCalculation{
+			{MemberID: "cooperado_001", Minutes: 100, Percentage: 100.0, Amount: 85000},
+		},
+	}
+	dist, err := distService.CreateDistributionProposal(entityID, "2026-03", calculation)
+	if err != nil {
+		t.Fatalf("CreateDistributionProposal() error = %v", err)
+	}
+
+	if err := distService.SubmitForApproval(dist.ID); err != nil {
+		t.Fatalf("SubmitForApproval() error = %v", err)
+	}
+
+	// Decisão real de assembleia no governance.Service (persistida em SQLite)
+	govService := governance.NewService(lm)
+	if _, err := govService.RecordDecision(entityID,
+		"Aprovação de Rateio de Sobras - Março/2026",
+		"Aprovado rateio conforme ITG 2002"); err != nil {
+		t.Fatalf("RecordDecision() error = %v", err)
+	}
+
+	records, err := govService.ListDecisions(entityID)
+	if err != nil {
+		t.Fatalf("ListDecisions() error = %v", err)
+	}
+	if len(records) != 1 {
+		t.Fatalf("len(ListDecisions()) = %d, want 1", len(records))
+	}
+	decisionID := records[0].ID
+	if err := govService.UpdateDecisionStatus(entityID, decisionID, governance.StatusApproved); err != nil {
+		t.Fatalf("UpdateDecisionStatus() error = %v", err)
+	}
+
+	// Aprova a distribuição com a decisão real (caminho novo do GOV-02)
+	if err := distService.ApproveWithDecision(dist.ID, decisionID); err != nil {
+		t.Fatalf("ApproveWithDecision() error = %v", err)
+	}
+
+	approvedDist, err := distService.GetDistributionReport(dist.ID)
+	if err != nil {
+		t.Fatalf("GetDistributionReport() error = %v", err)
+	}
+	if approvedDist.Status != domain.StatusApproved {
+		t.Errorf("Status = %q, want APPROVED", approvedDist.Status)
+	}
+	if approvedDist.AssemblyDecisionID != decisionID {
+		t.Errorf("AssemblyDecisionID = %d, want %d", approvedDist.AssemblyDecisionID, decisionID)
+	}
+
+	// Recusa (decisão de outra entidade) não pode aprovar a distribuição:
+	// o governance.Service não encontra a decisão no banco da entidade errada.
+	if err := distService.ApproveWithDecision(dist.ID, 999); err == nil {
+		t.Error("ApproveWithDecision() com decisão inexistente deveria retornar erro")
+	}
 }
 
 // MockSurplusCalculatorZero retorna sobra zero para teste

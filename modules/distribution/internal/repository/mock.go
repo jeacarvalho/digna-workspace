@@ -219,12 +219,3 @@ func (r *MockAssemblyRepository) FindByID(ctx context.Context, id int64) (*domai
 	}
 	return decision, nil
 }
-
-// IsApproved verifica se a decisão está aprovada
-func (r *MockAssemblyRepository) IsApproved(ctx context.Context, id int64) bool {
-	decision, ok := r.decisions[id]
-	if !ok {
-		return false
-	}
-	return decision.Status == "APPROVED"
-}

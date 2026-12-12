@@ -83,6 +83,61 @@ func TestSQLiteDecisionRepository_SaveAndFindByEntity(t *testing.T) {
 	}
 }
 
+func TestSQLiteDecisionRepository_FindByID(t *testing.T) {
+	repo, cleanup := setupTestDecisionRepo(t)
+	defer cleanup()
+
+	entityID := generateTestID("entity")
+
+	decision := &domain.Decision{
+		EntityID:    entityID,
+		Title:       "Aprovação da compra coletiva",
+		ContentHash: generateTestID("hash"),
+		Status:      domain.StatusDraft,
+		CreatedAt:   time.Now(),
+		UpdatedAt:   time.Now(),
+	}
+
+	id, err := repo.Save(decision)
+	if err != nil {
+		t.Fatalf("failed to save decision: %v", err)
+	}
+
+	t.Run("encontrado", func(t *testing.T) {
+		found, err := repo.FindByID(entityID, id)
+		if err != nil {
+			t.Fatalf("FindByID() error = %v", err)
+		}
+		if found.ID != id {
+			t.Errorf("ID = %d, want %d", found.ID, id)
+		}
+		if found.Title != decision.Title {
+			t.Errorf("Title = %q, want %q", found.Title, decision.Title)
+		}
+		if found.ContentHash != decision.ContentHash {
+			t.Errorf("ContentHash = %q, want %q", found.ContentHash, decision.ContentHash)
+		}
+		if found.Status != domain.StatusDraft {
+			t.Errorf("Status = %q, want DRAFT", found.Status)
+		}
+	})
+
+	t.Run("nao_encontrado", func(t *testing.T) {
+		if _, err := repo.FindByID(entityID, id+999); err == nil {
+			t.Error("FindByID() com id inexistente deveria retornar erro")
+		}
+	})
+
+	t.Run("entidade_errada", func(t *testing.T) {
+		// O isolamento entre entidades é o banco SQLite separado: uma entidade
+		// diferente não enxerga a decisão da outra, mesmo com o mesmo ID.
+		otherEntityID := generateTestID("entity")
+		if _, err := repo.FindByID(otherEntityID, id); err == nil {
+			t.Error("FindByID() com entidade errada deveria retornar erro (decisão não existe no banco dela)")
+		}
+	})
+}
+
 func TestSQLiteDecisionRepository_FindByEntity_KeepsDecisionDate(t *testing.T) {
 	repo, cleanup := setupTestDecisionRepo(t)
 	defer cleanup()

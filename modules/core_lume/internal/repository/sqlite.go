@@ -241,6 +241,39 @@ func (r *SQLiteDecisionRepository) FindByHash(entityID string, hash string) (*do
 	return &decision, nil
 }
 
+// FindByID busca a decisão pelo ID numérico, espelhando FindByHash (mesmas
+// colunas; muda apenas o WHERE). O entityID seleciona o banco SQLite da
+// entidade — o isolamento entre entidades é feito pelo banco separado, não
+// por uma coluna na tabela decisions_log.
+func (r *SQLiteDecisionRepository) FindByID(entityID string, decisionID int64) (*domain.Decision, error) {
+	db, err := r.GetDB(entityID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get connection: %w", err)
+	}
+
+	var decision domain.Decision
+	var decisionDate sql.NullInt64
+
+	err = db.QueryRow(
+		"SELECT id, title, content_hash, status, decision_date FROM decisions_log WHERE id = ?",
+		decisionID,
+	).Scan(&decision.ID, &decision.Title, &decision.ContentHash, &decision.Status, &decisionDate)
+
+	if err == sql.ErrNoRows {
+		return nil, fmt.Errorf("decision not found")
+	}
+	if err != nil {
+		return nil, fmt.Errorf("failed to query decision: %w", err)
+	}
+
+	if decisionDate.Valid {
+		ts := time.Unix(decisionDate.Int64, 0)
+		decision.DecisionDate = &ts
+	}
+
+	return &decision, nil
+}
+
 func (r *SQLiteDecisionRepository) UpdateStatus(entityID string, decisionID int64, status domain.DecisionStatus) error {
 	db, err := r.GetDB(entityID)
 	if err != nil {

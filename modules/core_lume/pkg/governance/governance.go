@@ -66,6 +66,26 @@ func (s *Service) GetDecisionByHash(entityID string, hash string) (*DecisionReco
 	}, nil
 }
 
+// GetDecisionByID retorna a decisão registrada pelo ID numérico. Espelha
+// exatamente GetDecisionByHash — inclusive o DecisionDate zerado: a data real
+// da assembleia não é capturada hoje (limitação pré-existente do pacote) e
+// nenhum método público a "corrige" sozinho, para não criar inconsistência
+// entre os três métodos de consulta.
+func (s *Service) GetDecisionByID(entityID string, id int64) (*DecisionRecord, error) {
+	decision, err := s.decisionService.GetDecisionByID(entityID, id)
+	if err != nil {
+		return nil, err
+	}
+
+	return &DecisionRecord{
+		ID:           decision.ID,
+		Title:        decision.Title,
+		ContentHash:  decision.ContentHash,
+		Status:       DecisionStatus(decision.Status),
+		DecisionDate: time.Time{},
+	}, nil
+}
+
 // ListDecisions lista as decisões registradas pela entidade, da mais recente
 // para a mais antiga, convertendo o domínio interno para o tipo público do
 // pacote.

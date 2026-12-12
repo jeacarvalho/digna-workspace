@@ -31,6 +31,15 @@ func (f *fakeDecisionRepository) FindByHash(entityID, hash string) (*domain.Deci
 	return nil, ErrDecisionNotFoundForTest
 }
 
+func (f *fakeDecisionRepository) FindByID(entityID string, decisionID int64) (*domain.Decision, error) {
+	for _, d := range f.decisions {
+		if d.EntityID == entityID && d.ID == decisionID {
+			return d, nil
+		}
+	}
+	return nil, ErrDecisionNotFoundForTest
+}
+
 func (f *fakeDecisionRepository) UpdateStatus(entityID string, decisionID int64, status domain.DecisionStatus) error {
 	for _, d := range f.decisions {
 		if d.EntityID == entityID && d.ID == decisionID {
@@ -133,6 +142,41 @@ func TestDecisionService_ListDecisions(t *testing.T) {
 			t.Errorf("decision from wrong entity: %q", d.EntityID)
 		}
 	}
+}
+
+func TestDecisionService_GetDecisionByID(t *testing.T) {
+	repo := &fakeDecisionRepository{}
+	svc := NewDecisionService(repo)
+
+	entityID := "entity-1"
+	if _, err := svc.RecordDecision(entityID, "Decisão por ID", "ata da decisão"); err != nil {
+		t.Fatalf("RecordDecision() error = %v", err)
+	}
+
+	t.Run("encontrado", func(t *testing.T) {
+		found, err := svc.GetDecisionByID(entityID, 1)
+		if err != nil {
+			t.Fatalf("GetDecisionByID() error = %v", err)
+		}
+		if found.ID != 1 {
+			t.Errorf("ID = %d, want 1", found.ID)
+		}
+		if found.Title != "Decisão por ID" {
+			t.Errorf("Title = %q", found.Title)
+		}
+	})
+
+	t.Run("id_inexistente", func(t *testing.T) {
+		if _, err := svc.GetDecisionByID(entityID, 999); err == nil {
+			t.Error("GetDecisionByID() com id inexistente deveria retornar erro")
+		}
+	})
+
+	t.Run("entidade_errada", func(t *testing.T) {
+		if _, err := svc.GetDecisionByID("entity-2", 1); err == nil {
+			t.Error("GetDecisionByID() com entidade errada deveria retornar erro")
+		}
+	})
 }
 
 func TestDecisionService_UpdateDecisionStatus(t *testing.T) {
