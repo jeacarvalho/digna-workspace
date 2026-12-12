@@ -8,8 +8,8 @@
 
 **Identificador da tarefa:** `ING-01`
 
-**Status do contrato:** `aprovado` — aprovado em 12/12/2026, executor decidido explicitamente
-pelo usuário.
+**Status do contrato:** `executado` — aprovado e executado em 12/12/2026 (PR #2, branch
+`fix/ing-01-testes-pre-existentes`); aguardando revisão a frio e merge.
 
 **Executor escolhido:** esta mesma sessão interativa (Claude Code, Sonnet 5.5). Desvio
 explícito da regra de menor custo (`FERRAMENTAS.md`, princípio 2) — perguntado ao usuário
@@ -169,19 +169,21 @@ Scan de segredo antes do commit: `gitleaks protect --staged -v`.
 
 ## 6. Critérios objetivos de aceitação
 
-- [ ] `TestInitialHelpTopics`, `TestMockHelpRepository_SeedTopics` e `TestHelpService_Initialize`
-      passam, refletindo o número real de tópicos do seed (idealmente via
-      `len(domain.InitialHelpTopics)` em vez de um literal novo, para não repetir o problema).
-- [ ] `TestCashPage_RendersWithoutErrors` passa, independente do diretório de trabalho com que
-      `go test` é invocado (a correção fixa o `cwd` dentro do próprio teste, não depende de onde
-      quem roda o comando está).
-- [ ] `go test ./...` em `modules/core_lume` e `modules/ui_web` não apresenta nenhuma falha nova
-      além dos 5 testes E2E já conhecidos e fora de escopo.
-- [ ] Nenhum arquivo de produção foi alterado (confirmar via `git diff --stat`).
-- [ ] `golangci-lint run --new-from-rev=origin/main` sobre os 4 arquivos de teste alterados não
-      introduz achado novo.
-- [ ] `gitleaks protect --staged -v` sem achado.
-- [ ] Nenhum teste foi removido, pulado ou enfraquecido — os 4 continuam testando exatamente o
+- [x] `TestInitialHelpTopics`, `TestMockHelpRepository_SeedTopics` e `TestHelpService_Initialize`
+      passam. Os dois últimos usam `len(domain.InitialHelpTopics)` como oráculo (não circular,
+      porque `SeedTopics()`/`Initialize()` de fato iteram sobre ele); o primeiro, por testar o
+      próprio pacote `domain` sem oráculo independente, usa o literal `21` documentado — exatamente
+      o fallback previsto na seção 7.
+- [x] `TestCashPage_RendersWithoutErrors` passa, independente do diretório de trabalho com que
+      `go test` é invocado (`t.Chdir("../..")` fixa o `cwd` dentro do próprio teste, desfeito
+      automaticamente pelo `testing` ao final).
+- [x] `go test ./...` em `modules/core_lume` e `modules/ui_web` (e revalidado nos 14 módulos) não
+      apresenta nenhuma falha nova além dos 5 testes E2E já conhecidos e fora de escopo.
+- [x] Nenhum arquivo de produção foi alterado — `git diff --stat` confirma só os 4 arquivos de
+      teste + `docs/contratos/ING-01.md` + `BACKLOG.md`.
+- [x] `golangci-lint run --new-from-rev=origin/main` em `core_lume` e `ui_web` — 0 achados novos.
+- [x] `gitleaks protect --staged -v` — sem achado.
+- [x] Nenhum teste foi removido, pulado ou enfraquecido — os 4 continuam testando exatamente o
       mesmo comportamento (contagem de tópicos após seed/inicialização; renderização sem erro da
       página de caixa), só com pré-condição/valor corrigido.
 
@@ -197,17 +199,26 @@ antes de seguir — não "ajustar" um segundo teste de passagem para fazer o CI 
 
 ## 8. Evidência necessária antes do commit
 
-- Diff dos 4 arquivos de teste alterados.
-- Saída de `go test ./...` (antes e depois) em `modules/core_lume` e `modules/ui_web`.
-- Confirmação de que nenhum arquivo fora da lista da seção 2 foi alterado (`git diff --stat`).
-- Link do run de CI confirmando o job `test` verde (exceto E2E, explicitamente citados como fora
-  de escopo no corpo do PR).
-- Parecer da revisão a frio (seção 9).
+- **Antes** (branch `main`, `6a4fedf`): `go test ./...` falhava em 3 testes de `core_lume`
+  (`TestInitialHelpTopics`, `TestMockHelpRepository_SeedTopics`, `TestHelpService_Initialize`) e
+  1 de `ui_web/internal/handler` (`TestCashPage_RendersWithoutErrors`), além dos 5 E2E (já
+  conhecidos, fora de escopo).
+- **Depois** (branch `fix/ing-01-testes-pre-existentes`, commit `ab4524c`): `go test ./...` limpo
+  em `core_lume` (3/3 pacotes `ok`) e em `ui_web/internal/handler` (`ok`); único grupo que
+  continua falhando em `ui_web` são os 5 E2E, inalterados.
+- `git diff --stat` confirma só 6 arquivos: os 4 testes corrigidos, `docs/contratos/ING-01.md` e
+  `BACKLOG.md` — nenhum arquivo de produção.
+- PR real: [#2](https://github.com/jeacarvalho/digna-workspace/pull/2). Run de CI
+  `48987760434`: `lint` ✓, `secret-scan` ✓, `dependency-audit` ✓, `test` ✗ — confirmado, por
+  leitura do log, que a única causa da falha são os 5 `TestE2E_*` já conhecidos, nenhuma
+  diferente.
+- Parecer da revisão a frio: seção 9 abaixo.
 
-Depois de concluído: atualizar a ressalva de `REGRAS_PROJETO.md` seção 2 (linha sobre "4 testes
-já falhavam") e o estado de `ING-01` em `BACKLOG.md`, e abrir questão separada com o usuário sobre
-promover `test` a check obrigatório da branch protegida (fora deste contrato).
+Depois de concluído: atualizada a ressalva de `REGRAS_PROJETO.md` seção 2 e o estado de `ING-01`
+em `BACKLOG.md`. Ainda pendente, fora deste contrato: decisão do usuário sobre promover `test` a
+check obrigatório da branch protegida (os 5 E2E continuam sem solução, então promover agora
+bloquearia todo PR por causa deles).
 
 ## 9. Parecer da revisão
 
-_(em branco — preencher após execução e revisão a frio)_
+_(em branco — preencher após revisão a frio)_

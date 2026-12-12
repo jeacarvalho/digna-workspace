@@ -59,8 +59,8 @@ código deveria ser priorizado antes dele.
 
 #### ING-01 | Corrigir testes quebrados pré-existentes (descobertos pelo bootstrap ING-00)
 
-Marco: V1 | Situação: contrato escrito (`docs/contratos/ING-01.md`), aguardando aprovação —
-bloqueador para branch protegida exigir "testes passam"
+Marco: V1 | Situação: executado em [PR #2](https://github.com/jeacarvalho/digna-workspace/pull/2)
+— aguardando revisão a frio e merge
 
 Objetivo: corrigir os 4 testes que já falhavam no `main` antes de qualquer alteração desta
 migração, descobertos ao rodar `make test-coverage` como parte da execução de `ING-00`:
@@ -92,11 +92,16 @@ número real de tópicos (ou usam `len(seed real)` em vez de literal, para não 
 quando o seed crescer de novo); `TestCashPage_RendersWithoutErrors` passa independente do `cwd`
 em que `go test` o executa.
 
-Estado (2026-12-12): 📋 novo — decisão do usuário (ver `docs/contratos/ING-00.md`, seção 1): até
-este item ser concluído, a CI de PR (`.github/workflows/ci.yml`) roda os testes e reporta
-resultado, mas não bloqueia merge por eles — só lint no diff, scan de segredo e auditoria de
-dependência bloqueiam. Quando `ING-01` for concluído, promover "testes passam" a exigência
-obrigatória da branch protegida.
+Estado (2026-12-12): ✅ executado em
+[PR #2](https://github.com/jeacarvalho/digna-workspace/pull/2) (branch
+`fix/ing-01-testes-pre-existentes`). Os 4 testes corrigidos sem tocar código de produção: 3 por
+asserção de contagem (trocada pelo próprio seed real, `domain.InitialHelpTopics`, como oráculo,
+onde `SeedTopics()` de fato itera sobre ele); 1 por `t.Chdir` dentro do teste, corrigindo a
+dependência de `cwd`. CI real confirma: `lint` ✓, `secret-scan` ✓, `dependency-audit` ✓, `test`
+ainda ✗ — mas só pelos 5 testes E2E (Playwright, driver não instalado), explicitamente fora de
+escopo. Falta: revisão a frio, merge, e decisão separada sobre promover `test` a check
+obrigatório da branch protegida (os 5 E2E continuam sem solução — exigiria instalar o driver ou
+mudar a estratégia de E2E, nenhum dos dois decidido ainda).
 
 Origem: descoberta durante a execução de `ING-00` (metodologia "diante de comportamento
 inesperado", `TEMPLATE_CONTRATO_TAREFA.md` seção 7); decisão de política registrada com o

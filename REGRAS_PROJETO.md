@@ -28,11 +28,15 @@ transversal de ajuda educativa (RF-30).
   `docs/contratos/ING-00.md`, concluído em 12/12/2026):
   - Testes unitários com cobertura: `go test ./... -cover` (por módulo, ou `make test-coverage`
     na raiz). Cobertura mínima do projeto (seção 3.1 da governança anterior): 80% geral, >90% em
-    handlers. **Ressalva ativa (`BACKLOG.md`, item `ING-01`):** 4 testes já falhavam no `main`
-    antes de `ING-00` (3 por asserção desatualizada do número de tópicos de ajuda, 1 por
-    dependência de `cwd` em `TestCashPage_RendersWithoutErrors`) — a CI reporta esse resultado,
-    mas **não bloqueia merge por ele** até `ING-01` ser concluído; não presumir "testes passam"
-    como verdade até lá.
+    handlers. **`ING-01` (concluído em 12/12/2026):** os 4 testes que já falhavam no `main` desde
+    antes de `ING-00` (3 por asserção desatualizada do número de tópicos de ajuda, corrigidas
+    usando `domain.InitialHelpTopics` como oráculo; 1 por dependência de `cwd` em
+    `TestCashPage_RendersWithoutErrors`, corrigida com `t.Chdir` só dentro do teste) foram
+    corrigidos, sem tocar código de produção — ver `docs/contratos/ING-01.md`. **Ressalva restante:**
+    5 testes E2E (Playwright) continuam falhando por driver não instalado nesta estação
+    (`please install the driver (v1.57.0) first`) — fora do escopo de `ING-01`, pré-requisito de
+    ambiente, não bug de código. A CI reporta o resultado real do job `test`, mas ele **ainda não
+    é check obrigatório** da branch protegida — promovê-lo é decisão separada, pendente.
   - Lint/análise estática: `golangci-lint run --new-from-rev=origin/main -c .golangci.yml ./...`,
     por módulo (config na raiz: `gocyclo` min-complexity 15, `funlen` 80 linhas/60 statements,
     `dupl` threshold 150, mais o conjunto `standard` do golangci-lint v2.5.0). Só avalia
