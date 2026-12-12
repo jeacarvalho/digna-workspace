@@ -224,3 +224,10 @@ antes de fechar `ING-03` (`docs/contratos/ING-06.md`, [PR #4](https://github.com
 independente. O critério de "suíte 100% sem panic" só se completa com o merge também de
 `ING-06`, já encaminhado em PR próprio — não é uma lacuna deste contrato, é a cadeia de achados
 exatamente como a seção 7 previu (confirmar e reportar, não silenciar).
+
+**Confirmação por agente revisor independente (sem contexto desta sessão), PR #5:** reproduziu o
+diff, leu o arquivo inteiro, rodou build/testes, **reverteu manualmente a correção e confirmou
+que o panic original reaparece exatamente como descrito**, restaurou o código, rodou lint e
+`gitleaks` por conta própria. Confirmou ausência de vazamento de escopo (nenhum arquivo de
+`ING-06`/`modules/lifecycle` no diff). Veredito independente: **APROVADO**, sem achados
+bloqueantes.
