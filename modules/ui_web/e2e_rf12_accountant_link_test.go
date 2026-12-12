@@ -294,9 +294,10 @@ func TestRF12_Integration(t *testing.T) {
 		// SQLiteManager implementa AccountantLinkService
 		accountantLinkService := lifecycleMgr
 
-		// Definir período de teste
-		startTime := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
-		endTime := time.Date(2024, 12, 31, 23, 59, 59, 999999999, time.UTC)
+		// Definir período de teste (janela relativa: contém o momento da criação do vínculo,
+		// independentemente do ano em que o teste rodar)
+		startTime := time.Now().AddDate(-1, 0, 0)
+		endTime := time.Now().AddDate(1, 0, 0)
 
 		// Obter empreendimentos válidos para o contador no período
 		validEnterprises, err := accountantLinkService.GetValidEnterprisesForAccountant(
