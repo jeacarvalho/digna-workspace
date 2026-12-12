@@ -343,13 +343,14 @@ func TestMockHelpRepository_SeedTopics(t *testing.T) {
 		t.Errorf("SeedTopics() unexpected error: %v", err)
 	}
 
-	// Should have 6 topics
+	// Deve ter o mesmo número de tópicos da fonte real (ING-01: SeedTopics() itera
+	// domain.InitialHelpTopics, então o oráculo correto é o próprio seed, não um literal)
 	topics, err := repo.ListAll()
 	if err != nil {
 		t.Errorf("ListAll() unexpected error: %v", err)
 	}
-	if len(topics) != 6 {
-		t.Errorf("After seed, ListAll() returned %d topics, expected 6", len(topics))
+	if want := len(domain.InitialHelpTopics); len(topics) != want {
+		t.Errorf("After seed, ListAll() returned %d topics, expected %d", len(topics), want)
 	}
 
 	// Verify specific topics exist

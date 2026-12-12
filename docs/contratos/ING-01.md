@@ -1,0 +1,213 @@
+# Contrato Executável de Tarefa — ING-01
+
+> Preenchido a partir de `docs/contratos/TEMPLATE_CONTRATO_TAREFA.md`. Corrige os testes
+> pré-existentes quebrados que `ING-00` descobriu (`BACKLOG.md`, item `ING-01`) — bloqueador para
+> promover "testes passam" a check obrigatório da branch protegida.
+
+## 1. Objetivo e não-objetivos
+
+**Identificador da tarefa:** `ING-01`
+
+**Status do contrato:** `aprovado` — aprovado em 12/12/2026, executor decidido explicitamente
+pelo usuário.
+
+**Executor escolhido:** esta mesma sessão interativa (Claude Code, Sonnet 5.5). Desvio
+explícito da regra de menor custo (`FERRAMENTAS.md`, princípio 2) — perguntado ao usuário
+diretamente ("executor local mais barato (`opencode run`)" vs. "esta sessão"), que escolheu
+manter nesta sessão em vez de acionar um executor externo. Registrar o desvio, em vez de
+escondê-lo, é a própria regra do método (mesmo padrão de `ING-00`).
+
+**Quota/custo:** a preencher no momento da execução, conforme o executor escolhido.
+
+**Comando de acionamento do executor:** a preencher no momento da execução.
+
+**Revisor frio escolhido:** mesmo padrão de `ING-00`/`ING-02` — agente novo sem o contexto desta
+sessão (subagente dedicado, ou nova conversa), rodando os comandos da seção 5 por conta própria
+antes de dar parecer.
+
+**Contexto mínimo necessário:** os 4 arquivos de teste listados na seção 2, os arquivos de
+produção que eles testam (`modules/core_lume/internal/domain/help_topic.go`,
+`modules/ui_web/internal/handler/{cash_handler.go,base_handler.go}`,
+`modules/ui_web/internal/template/*.go`), `REGRAS_PROJETO.md` seção 2 (nota ativa sobre `ING-01`)
+e regra 14 (testes existentes são somente leitura, salvo autorização nominal — dada aqui).
+
+**Roteamento OpenRouter, quando aplicável:** não aplicável se o executor ficar nesta sessão;
+revisitar se um executor via `opencode run`/API for escolhido.
+
+**Objetivo único e verificável:**
+
+Corrigir os 4 testes unitários que já falhavam no `main` antes de `ING-00` (nenhuma relação com
+o bump de Go de `ING-02`, nem com os 5 testes E2E de Playwright — ver não-objetivos), para que
+`go test ./...` passe em `modules/core_lume` e `modules/ui_web` sem exceção, permitindo depois
+(fora deste contrato) promover o job `test` a check obrigatório da branch protegida:
+
+1. `TestInitialHelpTopics` (`modules/core_lume/internal/domain/help_topic_test.go:369`) — espera
+   `len(InitialHelpTopics) == 6`; o seed real (`help_topic.go:190`) tem **21** tópicos desde o
+   commit `5df629f` (RF-30, Fase 2). Asserção ficou presa no número antigo de antes da Fase 2.
+2. `TestMockHelpRepository_SeedTopics` (`modules/core_lume/internal/repository/help_repository_test.go:337`)
+   — mesma causa: espera `len(topics) == 6` depois de `SeedTopics()`.
+3. `TestHelpService_Initialize` (`modules/core_lume/internal/service/help_service_test.go:362`) —
+   mesma causa: espera `len(topics) == 6` depois de `Initialize()`.
+4. `TestCashPage_RendersWithoutErrors` (`modules/ui_web/internal/handler/cash_handler_test.go:12`)
+   — falha com `lstat templates: no such file or directory` (500 + corpo "Failed to render
+   template..."). Causa raiz confirmada por leitura: `NewBaseHandler` (`base_handler.go:21`) cria
+   o `TemplateManager` com caminho relativo `"templates"` (`tmpl.NewTemplateManager("templates",
+   devMode)`); esse caminho só resolve quando o processo roda com o diretório de trabalho em
+   `modules/ui_web` (onde `templates/` de fato existe) — verdade em produção (binário roda da
+   raiz do módulo) e falso quando `go test ./...` roda o pacote `internal/handler`, cujo diretório
+   de trabalho é `modules/ui_web/internal/handler`.
+
+**Não-objetivos:**
+
+- Não tratar os 5 testes E2E (Playwright) que falham por driver não instalado
+  (`please install the driver (v1.57.0) first`) — já registrado como fora de escopo em
+  `BACKLOG.md`/`REGRAS_PROJETO.md`; é pré-requisito de ambiente, não bug de código, e exige
+  decisão própria (instalar driver vs. outra estratégia de E2E).
+- Não corrigir o bug de mascaramento do `make test-coverage` (`grep ... || true` engolindo o
+  código de saída) — já contornado no `ci.yml` (`ING-00`) e registrado em `BACKLOG.md` como
+  achado separado, candidato a `ING-01b` se alguém priorizar. Tratar os dois no mesmo contrato
+  violaria a regra "um contrato, um item" sem necessidade real (são causas e correções
+  independentes).
+- Não alterar `InitialHelpTopics` nem qualquer dado/seed de produção — o teste está desatualizado
+  frente ao dado real, não o contrário; a correção é sempre no teste, nunca no seed.
+- Não promover o job `test` a check obrigatório da branch protegida — isso é decisão explícita do
+  usuário, fora deste contrato (ver seção 7 de `ING-00.md`, que já prevê esse passo seguinte).
+- Não alterar `.golangci.yml`, `.github/workflows/ci.yml`, nem qualquer outro gate configurado por
+  `ING-00`/`ING-02`.
+- Não tocar `modules/ui_web/templates/` nem qualquer template `*_simple.html`.
+- Não tratar mais de um item do backlog neste contrato.
+
+**Verificação antes de fechar o contrato:**
+
+- *Pré-mortem:* causa mais provável de falha depois de aceito — a correção do item 4 (`cwd`) usar
+  um caminho absoluto hardcoded (frágil a quem clonar o repo em outro lugar) em vez de algo
+  relativo ao próprio diretório de teste. Mitigação: usar `t.Chdir` (Go ≥ 1.24, disponível aqui
+  desde `go 1.26.12`) com caminho relativo ao pacote (`"../.."`, de
+  `internal/handler` até `modules/ui_web`), que o próprio `testing` desfaz automaticamente ao
+  fim do teste — não deixa estado global entre testes.
+- *Navalha de Occam:* corrigir só a asserção (itens 1–3) ou só o `cwd` do teste (item 4); não
+  mexer no código de produção (`TemplateManager`/`BaseHandler`) nem generalizar a resolução de
+  caminho de template para todos os handlers — isso seria ampliar o escopo sem necessidade
+  presente, e não é o que está quebrado hoje (em produção o caminho relativo funciona).
+
+## 2. Arquivos prováveis de alteração
+
+**Pode criar ou alterar (teste existente — autorização nominal, regra 14, motivo: as asserções
+dos itens 1–3 referem-se a um número de seed desatualizado desde `5df629f`; o item 4 é falha de
+ambiente de teste, não de comportamento):**
+
+- `modules/core_lume/internal/domain/help_topic_test.go` — linha 371 (`TestInitialHelpTopics`).
+- `modules/core_lume/internal/repository/help_repository_test.go` — linha 351
+  (`TestMockHelpRepository_SeedTopics`).
+- `modules/core_lume/internal/service/help_service_test.go` — linha 373
+  (`TestHelpService_Initialize`).
+- `modules/ui_web/internal/handler/cash_handler_test.go` — adicionar `t.Chdir(...)` em
+  `TestCashPage_RendersWithoutErrors`.
+
+**Somente leitura:** todo o resto de `modules/**/*.go` (nenhum código de produção é alterado por
+este contrato — nem `help_topic.go`, nem `base_handler.go`, nem `template/*.go`); `.golangci.yml`,
+`.github/workflows/ci.yml`, `Makefile`, `REGRAS_PROJETO.md` (fora da nota pontual descrita na
+seção 8), `BACKLOG.md` (fora do próprio item `ING-01`).
+
+**Dependências novas autorizadas:** nenhuma.
+
+**Baseline:** `main` em `6a4fedf` (após merge de `ING-00`/`ING-02`, PR #1). `go test ./...` falha
+hoje em exatamente 2 módulos: `core_lume` (3 testes) e `ui_web` (1 teste de handler + 5 E2E,
+sendo os E2E fora de escopo). Nenhuma alteração de `ING-02` tocou esses testes.
+
+## 3. Regras do projeto que precisam ser preservadas
+
+- **Regra 10** (cobertura proporcional ao risco — "bugfix: teste reproduz o defeito antes da
+  correção"): os itens 1–3 já são esse caso — o teste existente já reproduz a desatualização;
+  corrigir a asserção para refletir o estado real do seed (ou, melhor, usar `len(seed real)` em
+  vez de literal, para não repetir o problema na próxima vez que o seed crescer) é a própria
+  correção, não uma supressão.
+- **Regra 14** (testes existentes somente leitura, salvo autorização nominal com motivo): a
+  autorização e o motivo de cada um dos 4 arquivos estão na seção 2 acima. Nenhum teste é
+  removido, pulado (`t.Skip`) ou enfraquecido — os 4 continuam verificando o mesmo comportamento,
+  só com o valor/pré-condição corrigido.
+- **Regra 8** (Clean Code/SOLID sem abstração especulativa): preferir `len(seed real)` a um novo
+  literal mágico nos itens 1–3, quando isso não exigir importar nada novo nem criar abstração
+  além do necessário (ver seção 6, critério de aceite).
+- **Regra 9** (qualidade verificável por ferramenta): `golangci-lint run
+  --new-from-rev=origin/main` roda sobre os 4 arquivos alterados antes do commit, igual a
+  qualquer outra tarefa.
+- **Regra 11** (segredo: scan em todo commit): `gitleaks protect --staged -v` antes do commit,
+  sem exceção.
+
+## 4. Semântica dos dados
+
+Não aplicável — esta tarefa não lê, grava nem transforma dado de negócio/entidade; `HelpTopic` é
+conteúdo educativo estático do próprio código (`InitialHelpTopics`), não dado de usuário.
+
+## 5. Comandos exatos de validação
+
+1. **Pré-validação:**
+   ```bash
+   git status --short
+   cd modules/core_lume && go test ./... 2>&1 | grep -E "FAIL|ok"
+   cd ../ui_web && go test ./... 2>&1 | grep -E "FAIL|ok"
+   ```
+2. **Construção e correção:**
+   ```bash
+   # Itens 1–3: corrigir o literal de contagem (ou trocar por len(domain.InitialHelpTopics))
+   # Item 4: adicionar t.Chdir("../..") no início de TestCashPage_RendersWithoutErrors
+   cd modules/core_lume && go build ./... && go test ./...
+   cd ../ui_web && go build ./... && go test ./...
+   ```
+3. **Efeito externo:** nenhum.
+4. **Validações posteriores:** push numa branch dedicada, PR contra `main`; confirmar no run real
+   da CI que o job `test` passa (exceto os 5 E2E, que continuam fora de escopo e devem ser
+   citados explicitamente no corpo do PR como conhecidos/não tratados aqui).
+5. **Repetível pelo revisor:**
+   ```bash
+   go test ./... # em modules/core_lume e modules/ui_web
+   golangci-lint run --new-from-rev=origin/main -c .golangci.yml ./... # nos mesmos 2 módulos
+   ```
+
+Scan de segredo antes do commit: `gitleaks protect --staged -v`.
+
+## 6. Critérios objetivos de aceitação
+
+- [ ] `TestInitialHelpTopics`, `TestMockHelpRepository_SeedTopics` e `TestHelpService_Initialize`
+      passam, refletindo o número real de tópicos do seed (idealmente via
+      `len(domain.InitialHelpTopics)` em vez de um literal novo, para não repetir o problema).
+- [ ] `TestCashPage_RendersWithoutErrors` passa, independente do diretório de trabalho com que
+      `go test` é invocado (a correção fixa o `cwd` dentro do próprio teste, não depende de onde
+      quem roda o comando está).
+- [ ] `go test ./...` em `modules/core_lume` e `modules/ui_web` não apresenta nenhuma falha nova
+      além dos 5 testes E2E já conhecidos e fora de escopo.
+- [ ] Nenhum arquivo de produção foi alterado (confirmar via `git diff --stat`).
+- [ ] `golangci-lint run --new-from-rev=origin/main` sobre os 4 arquivos de teste alterados não
+      introduz achado novo.
+- [ ] `gitleaks protect --staged -v` sem achado.
+- [ ] Nenhum teste foi removido, pulado ou enfraquecido — os 4 continuam testando exatamente o
+      mesmo comportamento (contagem de tópicos após seed/inicialização; renderização sem erro da
+      página de caixa), só com pré-condição/valor corrigido.
+
+## 7. Comportamento esperado em caso de falha
+
+Parar e responder **BLOQUEIO** se: a correção do item 4 exigir tocar código de produção (sinal de
+que a causa raiz não é só o `cwd` do teste, e o pré-mortem da seção 1 estava incompleto); ou se
+`len(domain.InitialHelpTopics)` não for acessível do pacote de teste sem criar import cíclico ou
+exportar algo que hoje é privado (nesse caso, usar o literal `21` mesmo, documentado com
+comentário apontando para `help_topic.go`, em vez de forçar uma abstração nova). Diante de
+qualquer teste adicional que comece a falhar depois da correção (regressão), parar e isolar causa
+antes de seguir — não "ajustar" um segundo teste de passagem para fazer o CI ficar verde.
+
+## 8. Evidência necessária antes do commit
+
+- Diff dos 4 arquivos de teste alterados.
+- Saída de `go test ./...` (antes e depois) em `modules/core_lume` e `modules/ui_web`.
+- Confirmação de que nenhum arquivo fora da lista da seção 2 foi alterado (`git diff --stat`).
+- Link do run de CI confirmando o job `test` verde (exceto E2E, explicitamente citados como fora
+  de escopo no corpo do PR).
+- Parecer da revisão a frio (seção 9).
+
+Depois de concluído: atualizar a ressalva de `REGRAS_PROJETO.md` seção 2 (linha sobre "4 testes
+já falhavam") e o estado de `ING-01` em `BACKLOG.md`, e abrir questão separada com o usuário sobre
+promover `test` a check obrigatório da branch protegida (fora deste contrato).
+
+## 9. Parecer da revisão
+
+_(em branco — preencher após execução e revisão a frio)_

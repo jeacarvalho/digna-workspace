@@ -368,9 +368,9 @@ func TestHelpService_Initialize(t *testing.T) {
 		t.Errorf("Initialize() unexpected error: %v", err)
 	}
 
-	// Verify topics were seeded
+	// Verify topics were seeded (ING-01: oráculo é o próprio seed real, não um literal)
 	topics, _ := repo.ListAll()
-	if len(topics) != 6 {
-		t.Errorf("After Initialize(), ListAll() returned %d topics, expected 6", len(topics))
+	if want := len(domain.InitialHelpTopics); len(topics) != want {
+		t.Errorf("After Initialize(), ListAll() returned %d topics, expected %d", len(topics), want)
 	}
 }

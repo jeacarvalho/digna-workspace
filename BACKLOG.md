@@ -59,7 +59,8 @@ código deveria ser priorizado antes dele.
 
 #### ING-01 | Corrigir testes quebrados pré-existentes (descobertos pelo bootstrap ING-00)
 
-Marco: V1 | Situação: novo — bloqueador para branch protegida exigir "testes passam"
+Marco: V1 | Situação: contrato escrito (`docs/contratos/ING-01.md`), aguardando aprovação —
+bloqueador para branch protegida exigir "testes passam"
 
 Objetivo: corrigir os 4 testes que já falhavam no `main` antes de qualquer alteração desta
 migração, descobertos ao rodar `make test-coverage` como parte da execução de `ING-00`:
