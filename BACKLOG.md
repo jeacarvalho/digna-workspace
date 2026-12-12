@@ -162,6 +162,134 @@ Origem: achado da revisão a frio de `docs/contratos/ING-01.md` (seção 9), 12/
 
 ---
 
+#### ING-04 | `go mod tidy` falha em `ui_web` — `legal_facade` sem `require`/`replace`
+
+Marco: V1 | Situação: novo
+
+Objetivo: corrigir `go mod tidy` em `modules/ui_web`, que hoje falha tentando baixar
+`github.com/providentia/digna/legal_facade` da rede (repositório inexistente no GitHub — é
+módulo interno do workspace, não pacote externo). Causa: `legal_handler.go` (commit `5df629f`)
+importa `legal_facade/pkg/document`, mas `modules/ui_web/go.mod` nunca ganhou o `require`+
+`replace` correspondente — hoje só compila porque `go.work` resolve o módulo por fora do
+`go.mod`. `go build`/`go test` não são afetados (passam normalmente via `go.work`); só `go mod
+tidy` (e qualquer ferramenta que dependa só do `go.mod`, fora do workspace) quebra.
+
+Correção testada e confirmada (não aplicada — fora de autorização nominal de `GOV-01`, que
+descobriu o problema): adicionar `github.com/providentia/digna/legal_facade v0.0.0` ao
+`require` e `=> ../legal_facade` ao `replace` de `modules/ui_web/go.mod`, igual ao padrão já
+usado para `core_lume`/`reporting` no mesmo arquivo.
+
+Critério de aceite: `cd modules/ui_web && go mod tidy` conclui sem erro de rede; `go build ./...`
+e `go test ./...` continuam passando sem mudança de comportamento.
+
+Estado (2026-12-12): 📋 novo — descoberto pelo executor de `GOV-01` (OpenCode/`glm-5.3-flash`) ao
+rodar a validação da seção 5; confirmado pré-existente pelo próprio executor, reproduzindo em
+worktree limpo a partir de `main` (`f4b9bc4`), antes de qualquer mudança de `GOV-01`.
+
+Origem: achado da execução de `docs/contratos/GOV-01.md` (seção 8), 12/12/2026.
+
+---
+
+#### ING-05 | Teste frágil: `TestSQLiteFiscalAdapter_LoadEntries` depende de ordem não garantida
+
+Marco: V1 | Situação: novo
+
+Objetivo: corrigir `TestSQLiteFiscalAdapter_LoadEntries`
+(`modules/accountant_dashboard/internal/repository`), que falha de forma intermitente na CI
+(mas não localmente) porque a asserção depende da ordem de retorno das linhas de `LoadEntries`
+sem `ORDER BY` explícito na query — o SQLite não garante ordem sem isso. Observado numa rodada
+real de CI do PR de `GOV-01` (run `48994704682`, job `150697070559`): `Entry 1 Description =
+Compra de material, want 'Venda à vista'`. Confirmado não ser regressão de `GOV-01`: módulo
+inteiro ausente do diff daquele PR, teste passa 5/5 em execução local repetida, ausente das 2
+rodadas de CI anteriores em `main`.
+
+Correção provável: adicionar `ORDER BY` explícito (por `id` ou `entry_date`) na query de
+`LoadEntries`, ou remover a dependência de ordem da asserção do teste (comparar por conjunto, não
+por índice).
+
+Critério de aceite: `TestSQLiteFiscalAdapter_LoadEntries` passa de forma consistente em
+execuções repetidas (`go test -count=10`), sem depender de ordem implícita do SQLite.
+
+Estado (2026-12-12): 📋 novo — descoberto pela revisão a frio de `GOV-01` ao inspecionar o log
+real de CI (não aparecia nos testes locais do executor nem do orquestrador).
+
+Origem: achado da revisão a frio de `docs/contratos/GOV-01.md` (seção 9), 12/12/2026.
+
+---
+
+### Épico GOV | Governança e autogestão
+
+> Nasce da avaliação do sistema feita com a skill `economia-solidaria-ideacao` (12/12/2026):
+> teste do backlog aplicado — fecha lacuna real de transparência/autogestão já modelada no
+> domínio, não decora algo que já está pronto (o backend existe; só não é alcançável por tela).
+
+#### GOV-01 | Tela de registro e consulta de decisões de assembleia
+
+Marco: V1 | Situação: revisão a frio concluída (APROVADO COM RESSALVAS), aguardando merge
+(PR #3, branch `feat/gov-01-decisoes-assembleia`)
+
+Objetivo: expor em `ui_web` o `governance.Service` já existente em `core_lume`
+(`RecordDecision`, `UpdateDecisionStatus`, e um método novo de listagem, `ListDecisions`),
+persistido em SQLite via `LifecycleManager` — hoje real, testado por nenhum teste e alcançado
+por nenhuma tela. Dá à coletividade um jeito real de registrar e consultar atas de assembleia,
+em vez de esse dado existir só em papel/WhatsApp.
+
+Critério de aceite: ver `docs/contratos/GOV-01.md` seção 6.
+
+Estado (2026-12-12): ✅ executado por OpenCode/`glm-5.3-flash` (aprovado nominalmente em
+`REGRAS_PROJETO.md` seção 2 para esta fase do projeto). Achou e corrigiu, com emenda aprovada,
+um bug real pré-existente em `sqlite.go` (`FindByEntity` nunca funcionou em runtime — scan de
+`created_at` incompatível). Achou e **não** corrigiu (fora de autorização) um segundo bug
+pré-existente em `go.mod` de `ui_web`, registrado como `ING-04`. Revisão a frio (independente,
+sem contexto da execução) rodou tudo de novo: **APROVADO COM RESSALVAS** — achou uma falha nova
+não catalogada na CI real do PR, alheia a este contrato (`TestSQLiteFiscalAdapter_LoadEntries`,
+registrada como `ING-05`), e uma terceira implementação duplicada do conceito de decisão/ata
+(`cadsol.go`, anotada em `GOV-02`). Nenhum dos dois é regressão deste contrato. Ver
+`docs/contratos/GOV-01.md` seção 9 para o parecer completo.
+
+Origem: achado da avaliação do sistema com a skill `economia-solidaria-ideacao`, 12/12/2026 —
+reclassificação de `EXP-03` (ver acima).
+
+#### GOV-02 | Unificar ou conectar `distribution.AssemblyDecision` ao `governance.Decision` real
+
+Marco: V1 | Situação: novo — não iniciado, deliberadamente fora do escopo de `GOV-01`
+
+Objetivo: o módulo `modules/distribution` tem seu próprio tipo `AssemblyDecision` e
+`AssemblyRepository`, usado pelo fluxo de aprovação de rateio de sobras
+(`Distribution.AssemblyDecisionID`, `AssemblyRepository.IsApproved`) — mas **só existe em
+memória** (`MockDistributionRepository`/`MockAssemblyRepository`,
+`modules/distribution/internal/repository/mock.go`, comentário do próprio arquivo: "pode ser
+substituído por implementação real em SQLite"). É um conceito paralelo e desconectado do
+`governance.Decision` real que `GOV-01` está expondo. Esta tarefa decide e executa um dos dois
+caminhos: (a) persistir `distribution`'s em SQLite próprio, ou (b) fazer `distribution` consumir
+`governance.Service` diretamente, eliminando a duplicação. Precisa de decisão de arquitetura
+antes de virar contrato — não é só "copiar o padrão de `GOV-01`".
+
+**Achado relacionado, ainda maior, descoberto na mesma investigação:** não é só
+`AssemblyDecision` que é mock — **o módulo `distribution` inteiro** (`Distribution`,
+`DistributionMember`, `LedgerEntry`) só existe em memória (mesmo arquivo `mock.go`), nunca em
+SQLite. Isso significa que hoje, mesmo com `GOV-01` pronto, o fluxo completo de "calcular sobras
+→ aprovar em assembleia → executar rateio → gerar lançamento contábil" não sobrevive a um
+restart do processo. Avaliar se `GOV-02` deve cobrir isso também ou se merece um item `ING`
+próprio (persistência é infraestrutura, não só governança) — decisão de quem priorizar.
+
+**Segundo achado relacionado, descoberto pela revisão a frio de `GOV-01` (12/12/2026):** existe
+uma *terceira* implementação paralela do mesmo conceito de decisão/ata —
+`modules/core_lume/internal/governance/cadsol.go` (`CADSOLService`, com seu próprio
+`DecisionStatus`/`DecisionRecord`, SQL direto contra a mesma tabela `decisions_log`). É código
+morto (nenhuma referência em lugar nenhum, confirmado por `grep`), existente desde antes de
+qualquer contrato desta migração — não foi criado por `GOV-01`. Quando `GOV-02` for executado,
+ampliar a investigação de "unificar duplicação de decisão" para incluir esta terceira
+implementação, não só `distribution.AssemblyDecision` — decidir se é para deletar (código morto
+sem uso) ou se tem alguma referência histórica/planejada que justifique manter.
+
+Estado (2026-12-12): 📋 novo — descoberto pela avaliação do sistema com a skill
+`economia-solidaria-ideacao`, não por execução de contrato.
+
+Origem: achado da investigação de `GOV-01`, 12/12/2026.
+
+---
+
 ### Épico CRED | Ecossistema de Crédito (Fase 3, PDF v1.0)
 
 #### CRED-01 (RF-27) | DAS MEI — cálculo automático
@@ -416,7 +544,13 @@ Situação: hipótese ainda não validada. Origem: `docs/06_roadmap/03_backlog.m
 
 #### EXP-03 | Rateio de sobras — painel de aprovação em Assembleia
 
-Situação: hipótese ainda não validada. Origem: `docs/06_roadmap/03_backlog.md`.
+Situação: **reclassificado em 12/12/2026** — não é mais hipótese não validada. A avaliação do
+sistema com a skill `economia-solidaria-ideacao` encontrou que o backend real (persistido em
+SQLite) já existe (`core_lume/pkg/governance`), só nunca foi exposto em tela. Virou `GOV-01`
+(contrato escrito) no épico `GOV`, abaixo — mantido aqui só como registro histórico de que o
+grupo já havia sentido essa necessidade antes de saber que o backend já existia.
+
+Origem: `docs/06_roadmap/03_backlog.md`.
 
 #### EXP-04 | Integração contábil fiscal direta (API, sem arquivo intermediário)
 

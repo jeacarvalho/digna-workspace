@@ -58,6 +58,13 @@ func (s *DecisionService) GetDecisionByHash(entityID, hash string) (*domain.Deci
 	return s.decisionRepo.FindByHash(entityID, hash)
 }
 
+// ListDecisions retorna todas as decisões registradas pela entidade, da mais
+// recente para a mais antiga. Não há query nova: apenas expõe o FindByEntity
+// já existente na interface DecisionRepository.
+func (s *DecisionService) ListDecisions(entityID string) ([]domain.Decision, error) {
+	return s.decisionRepo.FindByEntity(entityID)
+}
+
 func (s *DecisionService) UpdateDecisionStatus(entityID string, decisionID int64, status domain.DecisionStatus) error {
 	return s.decisionRepo.UpdateStatus(entityID, decisionID, status)
 }

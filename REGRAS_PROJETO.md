@@ -87,9 +87,21 @@ transversal de ajuda educativa (RF-30).
   tratado como tendo acesso a esquema e, por vezes, a dados de teste equivalentes a dados reais.
 - **Provedores/planos elegíveis para este repositório:** nenhum endpoint gratuito que retenha/treine
   com os dados enviados; preferir provedores com `data_collection: deny`/ZDR quando a tarefa expuser
-  schema ou dado de teste sensível. Decisão explícita de quais provedores/planos específicos estão
-  aprovados ainda está **[A DEFINIR]** — não presumir elegibilidade de nenhum provedor por padrão
-  até essa decisão ser registrada aqui pelo responsável do projeto.
+  schema ou dado de teste sensível.
+  **Decisão registrada (12/12/2026, pelo responsável do projeto):** `OpenCode`, modelo
+  `opencode-go/glm-5.3-flash`, está **aprovado** como executor para tarefas deste repositório,
+  nesta fase (ver nota abaixo sobre ausência de dado real). Continua valendo: revalidar
+  quota/preço efetivo por tarefa (princípio 4 de `FERRAMENTAS.md`); se a política de retenção do
+  catálogo `opencode-go` mudar ou surgir dúvida concreta sobre ela, tratar como não elegível até
+  reconfirmar. Outros provedores/modelos não listados aqui continuam **[A DEFINIR]**.
+  **Nota datada (12/12/2026, confirmada pelo responsável do projeto):** nesta fase não há nenhuma
+  entidade/EES real formalizada usando o sistema — todo dado hoje em `data/entities/` é fixture
+  de desenvolvimento/teste, e os únicos dados externos usados são públicos (bases da RFB, ex.
+  cadastro de CNPJ, que não é dado pessoal sob a LGPD). Isso reduz o risco imediato, mas **não
+  revoga** a classificação acima nem o `[A DEFINIR]`: a classificação é sobre o que o sistema é
+  desenhado para processar, não sobre o que está carregado hoje, e a regra 15 (não presumir
+  retenção de provedor) continua valendo mesmo sem dado pessoal real presente. Revisar esta nota
+  antes de qualquer EES real ser formalizado no sistema.
 
 ## 3. Regras metodológicas (numeradas — citar pelo número nos contratos)
 

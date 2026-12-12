@@ -213,6 +213,16 @@ func createServer(lifecycleMgr lifecycle.LifecycleManager, logger *slog.Logger, 
 		fmt.Println("✅ Help handler registered (RF-30)")
 	}
 
+	// Governance handler (decisões de assembleia)
+	governanceHandler, err := handler.NewGovernanceHandler(lifecycleMgr)
+	if err != nil {
+		// Log mas não falha - pode ser implementação parcial
+		fmt.Printf("⚠️ Governance handler creation warning: %v\n", err)
+	} else {
+		governanceHandler.RegisterRoutes(mux)
+		fmt.Println("✅ Governance handler registered")
+	}
+
 	// Health check
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
