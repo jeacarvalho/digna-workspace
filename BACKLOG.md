@@ -284,7 +284,7 @@ Origem: achado da execução de `docs/contratos/ING-03.md`, 12/12/2026.
 
 #### ING-07 | Teste `TestRF12_Integration/Testar_filtro_temporal` usa janela fixa de 2024 contra vínculo criado com `time.Now()`
 
-Marco: V1 | Situação: concluído e mergeado (ver PR; veredito na seção 9 de `docs/contratos/ING-07.md`)
+Marco: V1 | Situação: [PR #8](https://github.com/jeacarvalho/digna-workspace/pull/8) aberto, aguardando revisão a frio e merge
 
 Objetivo: corrigir o subteste `Testar filtro temporal` de `TestRF12_Integration`
 (`modules/ui_web/e2e_rf12_accountant_link_test.go:296-332`). O subteste cria um vínculo
