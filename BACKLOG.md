@@ -22,7 +22,7 @@ Pergunta obrigatória (`metodo-ia-dev`): **"isso fecha uma lacuna real da missã
 
 #### ING-00 | Bootstrap dos gates de qualidade e CI
 
-Marco: V1 | Situação: executado — aguardando revisão a frio e merge do PR
+Marco: V1 | Situação: concluído e mergeado ([PR #1](https://github.com/jeacarvalho/digna-workspace/pull/1))
 
 Objetivo: instalar e configurar lint/análise estática com limite de complexidade
 (`golangci-lint`), detector de duplicação (quando o linter escolhido oferecer), scan de segredo
@@ -50,17 +50,16 @@ original citava só "4") e `ING-02` (vulnerabilidades de stdlib, resolvidas com 
 `8c81b55` misturou, sem registro de evidência, as mudanças pré-staged pelo planejador com as
 autorizadas por `ING-00` — a autorização em si existia (respostas do usuário antes do commit),
 só não estava documentada dentro do contrato; corrigido retroativamente no próprio contrato.
-Falta: merge do PR.
+**PR #1 mergeado em 12/12/2026** (commit `6a4fedf` em `main`).
 
-Decisões pendentes: nenhuma — falta só revisão a frio e merge do PR #1.
+Decisões pendentes: nenhuma.
 
 Origem: regra do método (`metodo-ia-dev`, `TEMPLATE_GENESE_PROJETO.md` §4) — nenhum outro item de
 código deveria ser priorizado antes dele.
 
 #### ING-01 | Corrigir testes quebrados pré-existentes (descobertos pelo bootstrap ING-00)
 
-Marco: V1 | Situação: executado em [PR #2](https://github.com/jeacarvalho/digna-workspace/pull/2)
-— aguardando revisão a frio e merge
+Marco: V1 | Situação: concluído e mergeado ([PR #2](https://github.com/jeacarvalho/digna-workspace/pull/2))
 
 Objetivo: corrigir os 4 testes que já falhavam no `main` antes de qualquer alteração desta
 migração, descobertos ao rodar `make test-coverage` como parte da execução de `ING-00`:
@@ -104,9 +103,10 @@ concluída em 12/12/2026: **APROVADO COM RESSALVAS** (parecer completo em
 ("5 testes, só driver ausente") estava imprecisa — na realidade são 8 funções `TestE2E_*`: 1
 `SKIP`, 1 panic real pré-existente (rota `/login` duplicada, registrado agora como `ING-03`), e
 só 4 de fato por driver ausente; confirmado pelo revisor que o panic já existia antes de `ING-01`
-(reproduzido em `main`), não é regressão. Falta: merge, e decisão separada sobre promover `test`
-a check obrigatório da branch protegida (o grupo E2E continua sem solução — e não é só o driver,
-ver `ING-03` —, então promover agora bloquearia todo PR por causa dele).
+(reproduzido em `main`), não é regressão. **PR #2 mergeado em 12/12/2026.** Falta: decisão
+separada sobre promover `test` a check obrigatório da branch protegida (o grupo E2E continua sem
+solução — e não é só o driver, ver `ING-03` —, então promover agora bloquearia todo PR por causa
+dele).
 
 Origem: descoberta durante a execução de `ING-00` (metodologia "diante de comportamento
 inesperado", `TEMPLATE_CONTRATO_TAREFA.md` seção 7); decisão de política registrada com o
@@ -225,8 +225,7 @@ Origem: achado da revisão a frio de `docs/contratos/GOV-01.md` (seção 9), 12/
 
 #### GOV-01 | Tela de registro e consulta de decisões de assembleia
 
-Marco: V1 | Situação: revisão a frio concluída (APROVADO COM RESSALVAS), aguardando merge
-(PR #3, branch `feat/gov-01-decisoes-assembleia`)
+Marco: V1 | Situação: concluído e mergeado ([PR #3](https://github.com/jeacarvalho/digna-workspace/pull/3), APROVADO COM RESSALVAS)
 
 Objetivo: expor em `ui_web` o `governance.Service` já existente em `core_lume`
 (`RecordDecision`, `UpdateDecisionStatus`, e um método novo de listagem, `ListDecisions`),
