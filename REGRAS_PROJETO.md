@@ -79,6 +79,14 @@ transversal de ajuda educativa (RF-30).
     a cada PR contra `main`. `lint`, `secret-scan` e `dependency-audit` são checks obrigatórios
     na branch protegida; `test` roda e reporta, mas não é obrigatório até `ING-01` fechar (decisão
     registrada no contrato `ING-00`, seção 1).
+  - **Exceção registrada (12/12/2026, decisão do usuário):** toda mudança de código passa por
+    branch + PR + CI real antes de chegar em `main`, sem exceção. Para correção pura de
+    documentação/status (ex.: uma linha de `Situação:` desatualizada em `BACKLOG.md`, sem nenhum
+    código tocado), é aceitável commitar direto em `main` (o GitHub permite bypass para
+    administradores do repositório mesmo com a branch protegida) — **só quando o conteúdo não é
+    código** e já foi verificado por outro meio (ex.: `git log`/`gh pr view` confirmando o fato
+    antes de escrever a correção). Qualquer dúvida sobre se a mudança é "só documentação" cai na
+    regra geral: abrir PR.
 - **Classificação de confidencialidade do repositório:** **sensível** — o sistema processa CPF/CNPJ,
   renda, CadÚnico, inadimplência e outros dados pessoais/fiscais de entidades e seus membros.
   Repositório de código é público (Apache 2.0, ver seção 4.1 da governança anterior); os **dados**
