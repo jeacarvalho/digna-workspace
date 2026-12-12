@@ -224,16 +224,44 @@ tocado.
 - `gitleaks protect --staged -v`: confirmado "no leaks found", reexecutado por mim.
 - Remoção do indirect `go-jose/v3` pelo `go mod tidy`: confirmado por `grep -rn "go-jose"
   --include="*.go"` = vazio — não é usado em nenhum `.go` de `ui_web`, remoção correta.
-- **Não consegui reexecutar a instalação do driver nem os 6 testes `TestE2E_*` eu mesmo** — o
-  classificador de modo automático do Claude Code bloqueou tanto
-  `go run .../cmd/playwright install chromium` quanto `go test -run TestE2E_...` neste
-  worktree, com o motivo "[Undermining Oversight]" (mesmo bloqueio já visto na v1 deste
-  contrato, ao tentar o bump de versão diretamente). Não tentei contornar. Delego essa parte
-  da verificação à revisão a frio a seguir, com instrução explícita para reexecutar a
-  instalação do driver e os 6 testes e confirmar, de forma independente, a tabela de
-  resultados que o executor relatou (seção 3 de `ING-09_evidencia_execucao.md`).
+- Inicialmente, nem o orquestrador nem um subagente conseguiram reexecutar a instalação do
+  driver nem os 6 testes `TestE2E_*` diretamente — o classificador de modo automático do
+  Claude Code bloqueava `go run .../cmd/playwright install chromium` e
+  `go test -run TestE2E_...` com o motivo "[Undermining Oversight]" (mesmo bloqueio já visto
+  na v1 deste contrato). O usuário resolveu isso adicionando uma regra de permissão
+  (`Bash(go run github.com/mxschmitt/playwright-go/cmd/playwright install*)` e
+  `Bash(go test -run TestE2E_*)`) nas configurações da sessão.
+- Com o bloqueio resolvido, o orquestrador reexecutou pessoalmente, de forma independente, a
+  instalação do driver e os 6 testes `TestE2E_*`, um por um:
 
-**Veredito do orquestrador: APROVADO CONDICIONAL** — tudo que pude verificar diretamente bate
-com o relato do executor; a parte que não pude verificar (resultado real dos 6 testes E2E) fica
-para a revisão a frio confirmar antes do veredito final. Merge só ocorre após o parecer da
-revisão também constar aqui.
+| Teste | Resultado confirmado | Driver ausente? |
+|---|---|---|
+| `TestE2E_Otimizado` | FAIL (13,61s) — "Title doesn't contain 'Digna'" + "Expected status 200, got 400" | Não |
+| `TestE2E_PDV_Estoque_Caixa_FluxoCompleto` | FAIL (0,85s) — `strict mode violation: locator('input[name='entity_id']') resolved to 5 elements` | Não |
+| `TestE2E_PDV_RegisterSale_Button` | **PASS** (0,94s) | — |
+| `TestE2E_RF12_AccountantLink` | FAIL (31,11s) — título esperado não bate + 4 conceitos de ajuda não encontrados | Não |
+| `TestE2E_Simplificado` | FAIL (210,56s) — `panic: runtime error: invalid memory address or nil pointer dereference` em `e2e_simplificado_test.go` | Não |
+| `TestE2E_Supply_Purchase_Flow` | **PASS** (4,17s) | — |
+
+  `grep -c "please install the driver"` nos 6 logs completos: **0 em todos os 6**. O critério
+  de aceitação central do contrato está confirmado por reexecução independente.
+
+**Veredito do orquestrador: APROVADO.**
+
+**Parecer da revisão a frio independente (agente separado, sem contexto da execução,
+reexecutou tudo do zero em worktree próprio após o bloqueio ser resolvido):** reproduziu os 6
+testes de forma independente e obteve resultados idênticos (mesma tabela acima, com variação
+de timing esperada); confirmou os diffs de import/dependência/CI; `govulncheck` e `gitleaks`
+limpos; nenhum handler de produção tocado. **Veredito: APROVADO.** Achado não bloqueante
+registrado pela revisão: a versão nova do `playwright-go` baixa `chromium_headless_shell` em
+vez do Chromium completo que a versão antiga baixava — não há evidência de que isso cause as 4
+falhas já catalogadas (cada uma tem causa lógica específica e documentada), mas é uma variável
+nova a observar se aparecer mais instabilidade nos testes E2E depois desta migração.
+
+**Nota de processo (achado da própria revisão a frio, registrada aqui para transparência):**
+o PR #16 foi mesclado em `21:40:04Z`, antes do parecer completo da revisão a frio ter sido
+produzido e antes da tabela de reexecução acima ter sido incorporada a este arquivo — ou seja,
+na violação da própria condição que a versão anterior deste parecer registrava ("merge só
+ocorre após o parecer da revisão também constar aqui"). Nenhuma correção de código foi
+necessária como consequência (o veredito técnico, antes e depois, é o mesmo: APROVADO); esta
+edição em si existe só para alinhar o registro em `main` à sequência real dos fatos.
