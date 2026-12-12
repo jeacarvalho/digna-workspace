@@ -76,11 +76,11 @@ func TestSystem_HandlerRoutes(t *testing.T) {
 		{"Dashboard with entity", "/?entity_id=test", 200, "Dashboard com entity_id"},
 
 		// PDV
-		{"PDV page", "/pdv", 200, "Página PDV"},
+		{"PDV page", "/pdv?entity_id=" + testEntityID, 200, "Página PDV"},
 		{"PDV with entity", "/pdv?entity_id=test", 200, "PDV com entity_id"},
 
 		// Cash
-		{"Cash page", "/cash", 200, "Página Cash"},
+		{"Cash page", "/cash?entity_id=" + testEntityID, 200, "Página Cash"},
 		{"Cash with entity", "/cash?entity_id=test", 200, "Cash com entity_id"},
 
 		// Member (pode falhar se não implementado)
@@ -178,7 +178,7 @@ func TestSystem_NewHandlerValidation(t *testing.T) {
 		defer server.Close()
 
 		routes := []string{
-			"/members",
+			"/members?entity_id=" + testEntityID,
 			"/members?entity_id=test",
 		}
 

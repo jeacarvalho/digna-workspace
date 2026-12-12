@@ -78,7 +78,7 @@ func TestSprint05_DoD(t *testing.T) {
 	})
 
 	t.Run("Step2_PDVPageAccessible", func(t *testing.T) {
-		resp, err := http.Get(server.URL + "/pdv")
+		resp, err := http.Get(server.URL + "/pdv?entity_id=cooperativa_demo")
 		if err != nil {
 			t.Fatalf("failed to access PDV page: %v", err)
 		}
@@ -133,7 +133,7 @@ func TestSprint05_DoD(t *testing.T) {
 	})
 
 	t.Run("Step4_SocialClockPage", func(t *testing.T) {
-		resp, err := http.Get(server.URL + "/social")
+		resp, err := http.Get(server.URL + "/social?entity_id=cooperativa_demo")
 		if err != nil {
 			t.Fatalf("failed to access social clock: %v", err)
 		}

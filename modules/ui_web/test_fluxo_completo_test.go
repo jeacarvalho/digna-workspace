@@ -373,10 +373,10 @@ func TestInterface_Supply(t *testing.T) {
 		path string
 		name string
 	}{
-		{"/supply", "Dashboard de Compras"},
-		{"/supply/purchase", "Página de Compras"},
-		{"/supply/suppliers", "Página de Fornecedores"},
-		{"/supply/stock", "Página de Estoque"},
+		{"/supply?entity_id=" + testEntityID, "Dashboard de Compras"},
+		{"/supply/purchase?entity_id=" + testEntityID, "Página de Compras"},
+		{"/supply/suppliers?entity_id=" + testEntityID, "Página de Fornecedores"},
+		{"/supply/stock?entity_id=" + testEntityID, "Página de Estoque"},
 	}
 
 	for _, page := range pages {
