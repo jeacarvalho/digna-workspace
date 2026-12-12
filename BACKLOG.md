@@ -505,17 +505,23 @@ Origem: PDF v1.0, seção 5.
 
 #### CRED-05 (RF-20) | Portal de Oportunidades — MVP (3 programas)
 
-Marco: Fase 3 | Situação: novo
+Marco: Fase 3 | Situação: em execução (contrato `docs/contratos/CRED-05.md`, branch
+`feat/cred-05-portal-oportunidades`)
 
 Objetivo: match automático do perfil (CRED-02) contra 3 programas (Acredita no Primeiro Passo,
 Pronampe, Niterói Empreendedora), ranqueamento por custo efetivo, checklist de documentos,
 alertas de prazo.
 
-Estado (2026-12-12): 📋 não iniciado.
+Estado (2026-12-12): 🚧 em execução. Módulo novo `modules/credit_portal` (isolado, não importa
+nenhum outro módulo Digna) + handler/template em `ui_web` (`/opportunities`). Catálogo dos 3
+programas fundamentado em `docs/02_product/01_requirements.md` (RF-20) e pesquisa externa (ver
+contrato, seção 4). Alertas de prazo ficam fora deste MVP (nenhum dos 3 programas tem prazo
+rotativo conhecido) — fica sem uso real até `CRED-07` existir. Duas lacunas de dado registradas
+e exibidas como texto explícito na UI (nunca inventadas): divergência de valor em Niterói
+Empreendedora (R$200 mil do RF-20 vs. R$21 mil achado em pesquisa externa) e taxa do Acredita no
+Primeiro Passo não encontrada em fonte confiável.
 
-Decisões pendentes: depende de CRED-04 (taxas do Motor para ranqueamento) e de CRED-02 (já
-concluído) — não abrir contrato combinando CRED-04 e CRED-05 "para aproveitar a sessão" (regra
-"um contrato, um item").
+Decisões pendentes: nenhuma — recorte e catálogo já aprovados.
 
 Origem: PDF v1.0, seção 6.
 
