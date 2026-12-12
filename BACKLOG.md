@@ -162,6 +162,34 @@ Origem: achado da revisão a frio de `docs/contratos/ING-01.md` (seção 9), 12/
 
 ---
 
+#### ING-04 | `go mod tidy` falha em `ui_web` — `legal_facade` sem `require`/`replace`
+
+Marco: V1 | Situação: novo
+
+Objetivo: corrigir `go mod tidy` em `modules/ui_web`, que hoje falha tentando baixar
+`github.com/providentia/digna/legal_facade` da rede (repositório inexistente no GitHub — é
+módulo interno do workspace, não pacote externo). Causa: `legal_handler.go` (commit `5df629f`)
+importa `legal_facade/pkg/document`, mas `modules/ui_web/go.mod` nunca ganhou o `require`+
+`replace` correspondente — hoje só compila porque `go.work` resolve o módulo por fora do
+`go.mod`. `go build`/`go test` não são afetados (passam normalmente via `go.work`); só `go mod
+tidy` (e qualquer ferramenta que dependa só do `go.mod`, fora do workspace) quebra.
+
+Correção testada e confirmada (não aplicada — fora de autorização nominal de `GOV-01`, que
+descobriu o problema): adicionar `github.com/providentia/digna/legal_facade v0.0.0` ao
+`require` e `=> ../legal_facade` ao `replace` de `modules/ui_web/go.mod`, igual ao padrão já
+usado para `core_lume`/`reporting` no mesmo arquivo.
+
+Critério de aceite: `cd modules/ui_web && go mod tidy` conclui sem erro de rede; `go build ./...`
+e `go test ./...` continuam passando sem mudança de comportamento.
+
+Estado (2026-12-12): 📋 novo — descoberto pelo executor de `GOV-01` (OpenCode/`glm-5.3-flash`) ao
+rodar a validação da seção 5; confirmado pré-existente pelo próprio executor, reproduzindo em
+worktree limpo a partir de `main` (`f4b9bc4`), antes de qualquer mudança de `GOV-01`.
+
+Origem: achado da execução de `docs/contratos/GOV-01.md` (seção 8), 12/12/2026.
+
+---
+
 ### Épico GOV | Governança e autogestão
 
 > Nasce da avaliação do sistema feita com a skill `economia-solidaria-ideacao` (12/12/2026):
@@ -170,7 +198,8 @@ Origem: achado da revisão a frio de `docs/contratos/ING-01.md` (seção 9), 12/
 
 #### GOV-01 | Tela de registro e consulta de decisões de assembleia
 
-Marco: V1 | Situação: contrato escrito (`docs/contratos/GOV-01.md`), aguardando aprovação
+Marco: V1 | Situação: executado, aguardando revisão a frio e merge (branch
+`feat/gov-01-decisoes-assembleia`)
 
 Objetivo: expor em `ui_web` o `governance.Service` já existente em `core_lume`
 (`RecordDecision`, `UpdateDecisionStatus`, e um método novo de listagem, `ListDecisions`),
@@ -180,8 +209,12 @@ em vez de esse dado existir só em papel/WhatsApp.
 
 Critério de aceite: ver `docs/contratos/GOV-01.md` seção 6.
 
-Estado (2026-12-12): 📋 contrato escrito, aguardando aprovação explícita antes de acionar o
-executor.
+Estado (2026-12-12): ✅ executado por OpenCode/`glm-5.3-flash` (aprovado nominalmente em
+`REGRAS_PROJETO.md` seção 2 para esta fase do projeto). Achou e corrigiu, com emenda aprovada,
+um bug real pré-existente em `sqlite.go` (`FindByEntity` nunca funcionou em runtime — scan de
+`created_at` incompatível). Achou e **não** corrigiu (fora de autorização) um segundo bug
+pré-existente em `go.mod` de `ui_web`, registrado como `ING-04`. Aguardando revisão a frio antes
+do merge.
 
 Origem: achado da avaliação do sistema com a skill `economia-solidaria-ideacao`, 12/12/2026 —
 reclassificação de `EXP-03` (ver acima).

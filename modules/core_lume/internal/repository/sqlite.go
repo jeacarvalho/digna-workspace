@@ -276,13 +276,15 @@ func (r *SQLiteDecisionRepository) FindByEntity(entityID string) ([]domain.Decis
 	for rows.Next() {
 		var d domain.Decision
 		var decisionDate sql.NullInt64
-		if err := rows.Scan(&d.ID, &d.Title, &d.ContentHash, &d.Status, &decisionDate, &d.CreatedAt); err != nil {
+		var createdAt int64
+		if err := rows.Scan(&d.ID, &d.Title, &d.ContentHash, &d.Status, &decisionDate, &createdAt); err != nil {
 			return nil, err
 		}
 		if decisionDate.Valid {
 			ts := time.Unix(decisionDate.Int64, 0)
 			d.DecisionDate = &ts
 		}
+		d.CreatedAt = time.Unix(createdAt, 0)
 		decisions = append(decisions, d)
 	}
 

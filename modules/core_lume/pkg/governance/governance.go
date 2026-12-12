@@ -24,6 +24,9 @@ type DecisionRecord struct {
 	ContentHash  string
 	Status       DecisionStatus
 	DecisionDate time.Time
+	// CreatedAt é o momento do registro da ata no sistema (não a data real da
+	// assembleia, que aconteceu fora do sistema e não é capturada hoje).
+	CreatedAt time.Time
 }
 
 type Service struct {
@@ -61,6 +64,30 @@ func (s *Service) GetDecisionByHash(entityID string, hash string) (*DecisionReco
 		Status:       DecisionStatus(decision.Status),
 		DecisionDate: time.Time{},
 	}, nil
+}
+
+// ListDecisions lista as decisões registradas pela entidade, da mais recente
+// para a mais antiga, convertendo o domínio interno para o tipo público do
+// pacote.
+func (s *Service) ListDecisions(entityID string) ([]DecisionRecord, error) {
+	decisions, err := s.decisionService.ListDecisions(entityID)
+	if err != nil {
+		return nil, err
+	}
+
+	records := make([]DecisionRecord, 0, len(decisions))
+	for _, decision := range decisions {
+		records = append(records, DecisionRecord{
+			ID:           decision.ID,
+			Title:        decision.Title,
+			ContentHash:  decision.ContentHash,
+			Status:       DecisionStatus(decision.Status),
+			DecisionDate: time.Time{},
+			CreatedAt:    decision.CreatedAt,
+		})
+	}
+
+	return records, nil
 }
 
 func (s *Service) UpdateDecisionStatus(entityID string, decisionID int64, status DecisionStatus) error {
