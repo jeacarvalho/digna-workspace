@@ -262,3 +262,13 @@ acionamento em contratos futuros para deixar isso explícito.
 RF-12 em produção) eliminado de forma mínima e correta, com teste de regressão que prova o bug
 antes e depois do fix. Achado novo (`ING-07`) corretamente identificado como fora de escopo e
 registrado, não absorvido nem mascarado.
+
+**Confirmação por agente revisor independente (sem contexto desta sessão), PR #4:** leu
+`sqlite.go` inteiro (424 linhas), confirmou que `openCentralConnectionLocked()` não adquire
+lock, que o double-checked-locking de `GetCentralConnection` permanece correto e que nenhum
+outro método do arquivo compartilha o padrão de bug. **Reverteu manualmente o fix, confirmou que
+o teste novo falha em exatos 5,00s com a mensagem do deadlock, restaurou o código e confirmou que
+volta a passar** — prova empírica independente de que o teste pega a regressão. Confirmou
+`TestRF12_Integration` sem timeout e a causa exata da falha do subteste `Testar_filtro_temporal`
+(`ING-07`, não é regressão nova). Lint e `gitleaks` sem achados. Escopo do diff exatamente os 4
+arquivos esperados. Veredito independente: **APROVADO**, sem ressalvas.
