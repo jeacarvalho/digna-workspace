@@ -224,16 +224,27 @@ tocado.
 - `gitleaks protect --staged -v`: confirmado "no leaks found", reexecutado por mim.
 - Remoção do indirect `go-jose/v3` pelo `go mod tidy`: confirmado por `grep -rn "go-jose"
   --include="*.go"` = vazio — não é usado em nenhum `.go` de `ui_web`, remoção correta.
-- **Não consegui reexecutar a instalação do driver nem os 6 testes `TestE2E_*` eu mesmo** — o
-  classificador de modo automático do Claude Code bloqueou tanto
-  `go run .../cmd/playwright install chromium` quanto `go test -run TestE2E_...` neste
-  worktree, com o motivo "[Undermining Oversight]" (mesmo bloqueio já visto na v1 deste
-  contrato, ao tentar o bump de versão diretamente). Não tentei contornar. Delego essa parte
-  da verificação à revisão a frio a seguir, com instrução explícita para reexecutar a
-  instalação do driver e os 6 testes e confirmar, de forma independente, a tabela de
-  resultados que o executor relatou (seção 3 de `ING-09_evidencia_execucao.md`).
+- **Atualização:** o usuário adicionou uma regra de permissão (`Bash(go run
+  github.com/mxschmitt/playwright-go/cmd/playwright install*)` e `Bash(go test -run
+  TestE2E_*)`, em `.claude/settings.local.json` da sessão) que resolveu o bloqueio do
+  classificador. Reexecutei eu mesmo, de forma independente, a instalação do driver e os 6
+  testes `TestE2E_*`, um por um:
 
-**Veredito do orquestrador: APROVADO CONDICIONAL** — tudo que pude verificar diretamente bate
-com o relato do executor; a parte que não pude verificar (resultado real dos 6 testes E2E) fica
-para a revisão a frio confirmar antes do veredito final. Merge só ocorre após o parecer da
-revisão também constar aqui.
+| Teste | Resultado confirmado pelo orquestrador | Bate com o relato do executor? |
+|---|---|---|
+| `TestE2E_Otimizado` | FAIL (13,61s) — outro motivo (não driver) | Sim |
+| `TestE2E_PDV_Estoque_Caixa_FluxoCompleto` | FAIL (0,85s) — outro motivo | Sim |
+| `TestE2E_PDV_RegisterSale_Button` | **PASS** (0,94s) | Sim |
+| `TestE2E_RF12_AccountantLink` | FAIL (31,11s) — outro motivo | Sim |
+| `TestE2E_Simplificado` | FAIL (210,56s) — `panic: runtime error: invalid memory address or nil pointer dereference` em `e2e_simplificado_test.go` (subtestes `Teste_1_Dashboard` e `Teste_2_PDV_Interface`) | Sim |
+| `TestE2E_Supply_Purchase_Flow` | **PASS** (4,07s/4,17s) | Sim |
+
+- `grep -c "please install the driver"` em todos os 6 logs completos (rodados com `-v`,
+  isolados um por um): **0 em todos os 6**. O critério de aceitação central do contrato está
+  integralmente confirmado por reexecução independente, não só pelo relato do executor.
+
+**Veredito do orquestrador: APROVADO.** Tudo verificado de forma independente — diffs,
+`go build`, `govulncheck`, `gitleaks`, e agora os 6 testes E2E — bate exatamente com o relato
+do executor. Enviado para revisão a frio independente a seguir (agora também sem o bloqueio,
+já que a mesma regra de permissão se aplica a ela); merge só ocorre após o parecer da revisão
+também constar aqui.
