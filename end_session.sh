@@ -1,1 +1,0 @@
-scripts/workflow/end_session.sh

@@ -1,7 +1,29 @@
 # 📚 Documentação Completa - Projeto Digna
 
-**Última atualização:** 11/03/2026  
+**Última atualização:** 12/12/2026
 **Status do projeto:** Sprint 17 em andamento
+
+---
+
+## ⚙️ MÉTODO DE TRABALHO (vigente a partir de 12/12/2026)
+
+O fluxo de tarefas deste projeto segue `metodo-ia-dev` (v1.3.0). As pastas abaixo são a fonte
+viva do processo — tudo neste `docs/README.md` abaixo delas é documentação do **produto**, não
+do processo:
+
+| Onde | Para quê |
+|---|---|
+| [`REGRAS_PROJETO.md`](../REGRAS_PROJETO.md) | Regras não-quebráveis, citadas por número em todo contrato — substitui `05_ai/01_constitution.md` e `04_governance/governance.md` como fonte de regra obrigatória. |
+| [`BACKLOG.md`](../BACKLOG.md) | Backlog único, formato épico/item, com "Estado" reapurado contra a realidade. |
+| [`FERRAMENTAS.md`](../FERRAMENTAS.md) | Seleção de ferramenta/modelo por papel (planejador/executor/revisor). |
+| [`contratos/`](contratos/) | Um contrato executável de 8 campos por item de backlog (ex.: `ING-00.md`). |
+| [`workflow/`](workflow/) | Prompt de início de sessão por tarefa. |
+| [`visao-e-produto/`](visao-e-produto/) | Templates de gênese, regras, backlog e glossário do método. |
+| [`custos-e-contexto/`](custos-e-contexto/) | OpenRouter, FinOps e observações datadas de ferramentas. |
+| [`archive/legado_workflow_opencode/`](archive/legado_workflow_opencode/) | Fluxo anterior (um agente OpenCode + scripts `start_session.sh` etc.) — histórico, não mais vigente. |
+
+As pastas numeradas abaixo (`01_project/` a `07_testing/`) e os demais documentos deste índice
+continuam como documentação de produto/arquitetura — não como processo de tarefa.
 
 ---
 
@@ -133,39 +155,29 @@ Ver `docs/NEXT_STEPS.md` para backlog completo de modularização.
 
 ## 🔄 FLUXO DE DESENVOLVIMENTO
 
-### Nova Estrutura (Recomendada):
+> Substituído em 12/12/2026 pelo ciclo planejador → executor → revisor de `metodo-ia-dev`. A
+> sequência de scripts abaixo (`start_session.sh` etc.) é histórica — ver
+> [`archive/legado_workflow_opencode/`](archive/legado_workflow_opencode/). `work_in_progress/`
+> continua existindo como histórico de sessões do fluxo anterior; novas tarefas não abrem mais
+> pasta própria ali, elas abrem um contrato em `docs/contratos/`.
+
+### Fluxo vigente:
 ```
-work_in_progress/
-├── current_session/       # Sessão atual
-├── tasks/                 # Tarefas em andamento
-├── archive/               # Histórico completo
-└── task_template/         # Template padronizado
-```
-
-### Sequência de Comandos:
-```bash
-# 1. Iniciar sessão
-./start_session.sh [quick]
-
-# 2. Criar tarefa
-./create_task.sh "Nome da Tarefa" [módulo]
-
-# 3. Processar (fluxo recomendado)
-./process_task.sh --task=[ID] --checklist
-./process_task.sh --task=[ID] --plan
-./process_task.sh --task=[ID] --execute
-
-# 4. Concluir
-./conclude_task.sh --task=[ID] "Aprendizados" --success
-
-# 5. Encerrar sessão
-./end_session.sh
+1. Escolher um item em BACKLOG.md
+2. Planejador escreve docs/contratos/<ID>.md (TEMPLATE_CONTRATO_TAREFA.md, 8 campos)
+3. PARAR — aguardar aprovação explícita
+4. Executor roda exatamente o contrato aprovado
+5. Validação pelos comandos da seção 5 do contrato
+6. Revisor frio (sessão nova) registra veredito na seção 9 do contrato
+7. Branch + PR + CI; merge só com CI verde e veredito APROVADO/APROVADO COM RESSALVAS
+8. Atualizar "Estado" do item em BACKLOG.md no mesmo PR do merge
 ```
 
 ### Validações Obrigatórias:
 - ✅ Handler registrado no `main.go` (para features UI)
-- ✅ Testes unitários implementados
-- ✅ Smoke test executado
+- ✅ Testes unitários implementados, cobertura sem regressão (`REGRAS_PROJETO.md`, seção 2)
+- ✅ Lint/complexidade, scan de segredo e auditoria de dependências (via `ING-00`, quando concluído)
+- ✅ Smoke test / E2E executado quando aplicável
 - ✅ Documentação atualizada
 
 ---
@@ -252,10 +264,11 @@ go test -v ./modules/ui_web/...
 ## 🤝 CONTRIBUIÇÃO
 
 ### Como Contribuir:
-1. **Estudar a documentação:** Comece por `QUICK_REFERENCE.md`
-2. **Seguir o fluxo:** Use a nova estrutura `work_in_progress/`
+1. **Estudar a documentação:** Comece por `QUICK_REFERENCE.md` e por `../REGRAS_PROJETO.md`
+2. **Seguir o fluxo:** Um contrato por item de `../BACKLOG.md`, em `docs/contratos/`
 3. **Respeitar padrões:** Consulte `ANTIPATTERNS.md`
-4. **Documentar:** Sempre use `conclude_task.sh` para aprendizados
+4. **Documentar:** Aprendizados relevantes continuam em `learnings/`; decisão/veredito formal
+   fica registrado na seção 9 do contrato da tarefa
 
 ### Canais:
 - **Issues:** Problemas e sugestões

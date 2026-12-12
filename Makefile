@@ -1,7 +1,7 @@
 # Makefile para Digna Workspace
 # Facilita execução de testes em múltiplos módulos Go
 
-.PHONY: help test test-all test-core test-integration test-distribution build clean lint
+.PHONY: help test test-all test-core test-integration test-distribution build clean lint ci-check
 
 # Cores para output
 BLUE := \033[36m
@@ -76,6 +76,27 @@ lint:
 		echo "$(YELLOW)▶ Lint em $$module...$(NC)"; \
 		cd $(ROOT_DIR)/$$module && go vet ./... 2>&1 | head -20 || true; \
 	done
+
+# Gates do contrato docs/contratos/ING-00.md (metodo-ia-dev). Roda em TODOS os módulos de
+# go.work (não só $(MODULES), que não cobre budget/cash_flow/accountant_dashboard/supply/pdv_ui —
+# lacuna pré-existente, fora do escopo de ING-00, não corrigida aqui).
+ci-check:
+	@echo "$(BLUE)🔎 lint (diff contra origin/main)...$(NC)"
+	@FAILED=0; \
+	for mod in $(ROOT_DIR)/modules/*/; do \
+		name=$$(basename $$mod); \
+		echo "$(YELLOW)▶ lint: $$name$(NC)"; \
+		(cd $$mod && golangci-lint run --new-from-rev=origin/main -c $(ROOT_DIR)/.golangci.yml ./...) || FAILED=1; \
+	done; \
+	echo "$(BLUE)🔒 scan de segredo (diff staged)...$(NC)"; \
+	gitleaks protect --staged -v || FAILED=1; \
+	echo "$(BLUE)🛡️  auditoria de dependências...$(NC)"; \
+	for mod in $(ROOT_DIR)/modules/*/; do \
+		name=$$(basename $$mod); \
+		echo "$(YELLOW)▶ govulncheck: $$name$(NC)"; \
+		(cd $$mod && govulncheck ./...) || FAILED=1; \
+	done; \
+	exit $$FAILED
 
 # Testes rápidos (sem verbose)
 test-quick:
