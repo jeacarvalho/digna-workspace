@@ -367,9 +367,11 @@ func TestContainsIgnoreCase(t *testing.T) {
 }
 
 func TestInitialHelpTopics(t *testing.T) {
-	// Verify we have exactly 6 initial topics
-	if len(InitialHelpTopics) != 6 {
-		t.Errorf("InitialHelpTopics has %d topics, expected 6", len(InitialHelpTopics))
+	// Número real de tópicos educativos (RF-30); crescer é esperado conforme o conteúdo
+	// evolui — ao adicionar/remover tópico em help_topic.go, atualizar este literal (ING-01).
+	const expectedTopicCount = 21
+	if len(InitialHelpTopics) != expectedTopicCount {
+		t.Errorf("InitialHelpTopics has %d topics, expected %d", len(InitialHelpTopics), expectedTopicCount)
 	}
 
 	// Verify all topics have required fields

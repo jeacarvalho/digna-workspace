@@ -59,7 +59,8 @@ código deveria ser priorizado antes dele.
 
 #### ING-01 | Corrigir testes quebrados pré-existentes (descobertos pelo bootstrap ING-00)
 
-Marco: V1 | Situação: novo — bloqueador para branch protegida exigir "testes passam"
+Marco: V1 | Situação: executado em [PR #2](https://github.com/jeacarvalho/digna-workspace/pull/2)
+— aguardando revisão a frio e merge
 
 Objetivo: corrigir os 4 testes que já falhavam no `main` antes de qualquer alteração desta
 migração, descobertos ao rodar `make test-coverage` como parte da execução de `ING-00`:
@@ -91,11 +92,21 @@ número real de tópicos (ou usam `len(seed real)` em vez de literal, para não 
 quando o seed crescer de novo); `TestCashPage_RendersWithoutErrors` passa independente do `cwd`
 em que `go test` o executa.
 
-Estado (2026-12-12): 📋 novo — decisão do usuário (ver `docs/contratos/ING-00.md`, seção 1): até
-este item ser concluído, a CI de PR (`.github/workflows/ci.yml`) roda os testes e reporta
-resultado, mas não bloqueia merge por eles — só lint no diff, scan de segredo e auditoria de
-dependência bloqueiam. Quando `ING-01` for concluído, promover "testes passam" a exigência
-obrigatória da branch protegida.
+Estado (2026-12-12): ✅ executado em
+[PR #2](https://github.com/jeacarvalho/digna-workspace/pull/2) (branch
+`fix/ing-01-testes-pre-existentes`). Os 4 testes corrigidos sem tocar código de produção: 3 por
+asserção de contagem (trocada pelo próprio seed real, `domain.InitialHelpTopics`, como oráculo,
+onde `SeedTopics()` de fato itera sobre ele); 1 por `t.Chdir` dentro do teste, corrigindo a
+dependência de `cwd`. CI real confirma: `lint` ✓, `secret-scan` ✓, `dependency-audit` ✓, `test`
+ainda ✗ — pelo grupo de testes E2E em `ui_web`, explicitamente fora de escopo. Revisão a frio
+concluída em 12/12/2026: **APROVADO COM RESSALVAS** (parecer completo em
+`docs/contratos/ING-01.md` seção 9). Achado principal: a caracterização original desse grupo E2E
+("5 testes, só driver ausente") estava imprecisa — na realidade são 8 funções `TestE2E_*`: 1
+`SKIP`, 1 panic real pré-existente (rota `/login` duplicada, registrado agora como `ING-03`), e
+só 4 de fato por driver ausente; confirmado pelo revisor que o panic já existia antes de `ING-01`
+(reproduzido em `main`), não é regressão. Falta: merge, e decisão separada sobre promover `test`
+a check obrigatório da branch protegida (o grupo E2E continua sem solução — e não é só o driver,
+ver `ING-03` —, então promover agora bloquearia todo PR por causa dele).
 
 Origem: descoberta durante a execução de `ING-00` (metodologia "diante de comportamento
 inesperado", `TEMPLATE_CONTRATO_TAREFA.md` seção 7); decisão de política registrada com o
@@ -122,6 +133,32 @@ protegida. Contrato e adendo de escopo em `docs/contratos/ING-02.md`.
 
 Origem: descoberta durante a execução de `ING-00`; decisão do usuário em 12/12/2026 de corrigir
 a causa imediatamente, em vez de só registrar o risco.
+
+#### ING-03 | Corrigir panic de rota `/login` duplicada (conflito de registro no `ServeMux`)
+
+Marco: V1 | Situação: novo
+
+Objetivo: corrigir o panic real que aborta o binário de teste do pacote `modules/ui_web` ao
+rodar qualquer teste E2E que registre rotas: `panic: pattern "/login" (registered at
+e2e_rf12_accountant_link_test.go:65) conflicts with pattern "/login" (registered at
+internal/handler/auth_handler.go:166)`. É bug de produção/teste pré-existente — confirmado pela
+revisão a frio de `ING-01` reproduzindo em worktree limpo a partir de `main` (`6a4fedf`), antes
+de qualquer mudança desta migração.
+
+Efeito concreto: o panic não é só uma falha isolada — ele aborta o processo de teste do pacote
+inteiro, impedindo que `TestE2E_Simplificado` e `TestE2E_FluxoCompleto_Validador` sequer
+executem (não aparecem como `FAIL`, simplesmente nunca rodam). Instalar o driver Playwright
+(pré-requisito já conhecido, ver histórico de `ING-01`) não resolve isso — mesmo com o driver
+presente, esse panic continuaria quebrando a suíte E2E inteira.
+
+Critério de aceite: `go test ./...` em `modules/ui_web` não produz panic; `TestE2E_RF12_
+AccountantLink` passa ou falha normalmente (sem abortar o binário); `TestE2E_Simplificado` e
+`TestE2E_FluxoCompleto_Validador` chegam a executar (independente de precisarem do driver
+Playwright, que é decisão separada).
+
+Estado (2026-12-12): 📋 novo — descoberto pela revisão a frio de `ING-01`, não pelo executor.
+
+Origem: achado da revisão a frio de `docs/contratos/ING-01.md` (seção 9), 12/12/2026.
 
 ---
 
