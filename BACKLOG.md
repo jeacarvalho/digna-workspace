@@ -473,6 +473,13 @@ monetária para este handler (coerente com o padrão anti-float em centavos já 
 `eligibility`/`core_lume`), corrigir o handler ou os testes conforme a decisão, e exibir a
 unidade na resposta do cadastro.
 
+**Achado adicional, confirmado pela revisão a frio do PR #14 (12/12/2026):**
+`TestUnidadesEstoque_E2E/Teste_5:_Cálculo_de_custo_total_com_unidade` é **intermitente mesmo
+isolado** (3 execuções seguidas: PASS, FAIL, FAIL) — a revisão não achou relação com a escolha
+do valor de teste (`test-entity` é razoável), e suspeita que a causa seja o mesmo
+`entityID` hardcoded de `ING-12` interagindo com o diretório compartilhado
+`../../data/entities` entre funções de teste. Investigar essa hipótese ao corrigir `ING-12`.
+
 Estado (2026-12-12): 📋 novo.
 
 Origem: achado durante a execução de `ING-10`, 12/12/2026.
