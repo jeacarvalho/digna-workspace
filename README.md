@@ -1,8 +1,15 @@
 # 🏛️ Projeto Digna - Economia Solidária
 
-**Status:** Sprint 17 em andamento  
-**Última atualização:** 11/03/2026  
+**Status:** Sprint 17 em andamento
+**Última atualização:** 12/12/2026
 **Documentação completa:** [docs/README.md](docs/README.md)
+
+**Método de trabalho:** copiado de `metodo-ia-dev` na versão `1.3.0` (12/12/2026). Fluxo e
+regras obrigatórias em [REGRAS_PROJETO.md](REGRAS_PROJETO.md), [BACKLOG.md](BACKLOG.md) e
+[FERRAMENTAS.md](FERRAMENTAS.md). O fluxo anterior, orientado a um único agente OpenCode via
+`start_session.sh`/`process_task.sh`/`conclude_task.sh`/`end_session.sh`, foi arquivado em
+[docs/archive/legado_workflow_opencode/](docs/archive/legado_workflow_opencode/) — não é mais o
+processo vigente; consulte-o só como referência histórica.
 
 ---
 
@@ -14,22 +21,22 @@
 git clone [repositório]
 cd digna-workspace
 
-# 2. Iniciar sessão de desenvolvimento (com o uso de agentes. Tenho usado opencode)
-orientar o agente: run ./start_session.sh
+# 2. Ler as regras do projeto e o backlog
+cat REGRAS_PROJETO.md
+cat BACKLOG.md
 
-# 3. Criar primeira tarefa (✅ link simbólico)
-run ./create_task.sh "Nome da Tarefa" [módulo]
+# 3. Abrir uma tarefa nova a partir do backlog, seguindo o contrato do método
+#    (um contrato por item, com gate humano antes da execução)
+cat docs/workflow/TEMPLATE_INICIO_SESSAO_TAREFA.md
+ls docs/contratos/   # ex.: ING-00.md — bootstrap de lint/segredo/CI, ainda em rascunho
 
-# 4. Seguir fluxo completo (recomendado)
-run ./process_task.sh --task=[ID] --checklist    # ✅ link
-run ./process_task.sh --task=[ID] --plan         # ✅ link  
-run ./process_task.sh --task=[ID] --execute      # ✅ link
-run ./conclude_task.sh --task=[ID] "Aprendizados" # ✅ link
-run ./end_session.sh                             # ✅ link
-
-# 5. Executar testes (✅ link simbólico)
+# 4. Executar testes
 run ./run_tests.sh
 ```
+
+> O primeiro item do backlog (`ING-00`, em `docs/contratos/ING-00.md`) instala os gates de
+> qualidade (lint/complexidade, scan de segredo, auditoria de dependências, CI de PR) que o
+> projeto ainda não tinha. Nenhum outro contrato de código deveria ser priorizado antes dele.
 
 ### Para Usuários/Implementadores:
 ```bash
@@ -149,12 +156,17 @@ digna-workspace/
 
 ## 🤝 CONTRIBUIÇÃO
 
-### Processo de Desenvolvimento:
-1. **Sessão:** `./start_session.sh` (inicia contexto)
-2. **Tarefa:** `./create_task.sh` (cria tarefa padronizada)
-3. **Implementação:** Seguir padrões em `docs/QUICK_REFERENCE.md`
-4. **Testes:** Executar `cd modules && ./run_tests.sh`
-5. **Documentação:** `./conclude_task.sh` (aprendizados)
+### Processo de Desenvolvimento (método `metodo-ia-dev` v1.3.0):
+1. **Escolha um item:** `BACKLOG.md`, um único item por vez.
+2. **Contrato:** planejador escreve o contrato completo em `docs/contratos/` (8 campos,
+   `docs/contratos/TEMPLATE_CONTRATO_TAREFA.md`) e **para**, aguardando aprovação explícita.
+3. **Implementação:** só após aprovação, seguindo exatamente o contrato e os padrões em
+   `docs/QUICK_REFERENCE.md`.
+4. **Testes:** comandos exatos da seção 5 do contrato; `cd modules && ./run_tests.sh` continua
+   válido para a suíte geral.
+5. **Revisão a frio:** sessão nova, sem o histórico da execução, registra veredito na seção 9
+   do contrato.
+6. **Branch + PR + CI:** merge só com CI verde e veredito `APROVADO`/`APROVADO COM RESSALVAS`.
 
 ### Padrões Importantes:
 - ✅ **Seguir antipadrões** em `docs/ANTIPATTERNS.md`

@@ -1,0 +1,2231 @@
+# Baseline de achados do golangci-lint sobre o código já existente em 12/12/2026
+# Gerado pelo contrato ING-00. Não bloqueia merge nenhum: é evidência do estado atual,
+# não uma lista de exceção. A CI só passa a bloquear achado NOVO (--new-from-rev).
+
+===== accountant_dashboard =====
+modules/accountant_dashboard/integration_test.go:90: 90-126 lines are duplicate of `integration_test.go:209-245` (dupl)
+	t.Run("TranslateAndExport", func(t *testing.T) {
+		batch, data, err := svc.TranslateAndExport(ctx, entityID, period)
+		if err != nil {
+			t.Errorf("TranslateAndExport failed: %v", err)
+		}
+
+		if batch == nil {
+			t.Error("Expected non-nil batch")
+		}
+
+		if batch.EntityID != entityID {
+			t.Errorf("Expected entity ID %s, got %s", entityID, batch.EntityID)
+		}
+
+		if batch.Period != period {
+			t.Errorf("Expected period %s, got %s", period, batch.Period)
+		}
+
+		if batch.TotalEntries != 1 {
+			t.Errorf("Expected 1 entry, got %d", batch.TotalEntries)
+		}
+
+		if len(data) == 0 {
+			t.Error("Expected non-empty export data")
+		}
+
+		// Verify CSV format
+		csvStr := string(data)
+		if !contains(csvStr, "Data") || !contains(csvStr, "Conta") || !contains(csvStr, "Valor") {
+			t.Error("CSV missing expected headers")
+		}
+
+		// Check for data rows
+		if !contains(csvStr, "1.1.01") || !contains(csvStr, "3.1.01") {
+			t.Error("CSV missing expected account codes")
+		}
+	})
+modules/accountant_dashboard/integration_test.go:209: 209-245 lines are duplicate of `integration_test.go:90-126` (dupl)
+	t.Run("TranslateAndExport_WithEntries", func(t *testing.T) {
+		batch, data, err := translator.TranslateAndExport(ctx, entityID, period)
+		if err != nil {
+			t.Fatalf("TranslateAndExport failed: %v", err)
+		}
+
+		if batch == nil {
+			t.Error("Expected non-nil batch")
+		}
+
+		if batch.EntityID != entityID {
+			t.Errorf("Expected entity ID %s, got %s", entityID, batch.EntityID)
+		}
+
+		if batch.Period != period {
+			t.Errorf("Expected period %s, got %s", period, batch.Period)
+		}
+
+		if batch.TotalEntries != 1 {
+			t.Errorf("Expected 1 entry, got %d", batch.TotalEntries)
+		}
+
+		if len(data) == 0 {
+			t.Error("Expected non-empty export data")
+		}
+
+		// Verify CSV format
+		csvStr := string(data)
+		if !contains(csvStr, "Data") || !contains(csvStr, "Conta") || !contains(csvStr, "Valor") {
+			t.Error("CSV missing expected headers")
+		}
+
+		// Check for data rows
+		if !contains(csvStr, "1.1.01") || !contains(csvStr, "3.1.01") {
+			t.Error("CSV missing expected account codes")
+		}
+	})
+modules/accountant_dashboard/internal/handler/dashboard_handler.go:116:9: Error return value of `w.Write` is not checked (errcheck)
+	w.Write(data)
+	       ^
+modules/accountant_dashboard/internal/handler/dashboard_handler_test.go:120:23: Error return value of `resp.Body.Close` is not checked (errcheck)
+	defer resp.Body.Close()
+	                     ^
+modules/accountant_dashboard/internal/handler/dashboard_handler_test.go:166:23: Error return value of `resp.Body.Close` is not checked (errcheck)
+	defer resp.Body.Close()
+	                     ^
+modules/accountant_dashboard/internal/handler/dashboard_handler_test.go:190:23: Error return value of `resp.Body.Close` is not checked (errcheck)
+	defer resp.Body.Close()
+	                     ^
+modules/accountant_dashboard/internal/handler/dashboard_handler_test.go:218:23: Error return value of `resp.Body.Close` is not checked (errcheck)
+	defer resp.Body.Close()
+	                     ^
+modules/accountant_dashboard/internal/handler/dashboard_handler_test.go:251:23: Error return value of `resp.Body.Close` is not checked (errcheck)
+	defer resp.Body.Close()
+	                     ^
+modules/accountant_dashboard/internal/handler/dashboard_handler_test.go:315:25: Error return value of `resp.Body.Close` is not checked (errcheck)
+			defer resp.Body.Close()
+			                     ^
+modules/accountant_dashboard/internal/handler/dashboard_handler_test.go:341:23: Error return value of `resp.Body.Close` is not checked (errcheck)
+	defer resp.Body.Close()
+	                     ^
+modules/accountant_dashboard/internal/repository/sqlite_fiscal_adapter.go:45:11: Error return value of `db.Close` is not checked (errcheck)
+		db.Close()
+		        ^
+modules/accountant_dashboard/internal/repository/sqlite_fiscal_adapter.go:57:16: Error return value of `db.Close` is not checked (errcheck)
+	defer db.Close()
+	              ^
+modules/accountant_dashboard/internal/repository/sqlite_fiscal_adapter.go:84:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/accountant_dashboard/internal/repository/sqlite_fiscal_adapter.go:161:16: Error return value of `db.Close` is not checked (errcheck)
+	defer db.Close()
+	              ^
+modules/accountant_dashboard/internal/repository/sqlite_fiscal_adapter.go:226:11: Error return value of `db.Close` is not checked (errcheck)
+		db.Close()
+		        ^
+modules/accountant_dashboard/internal/repository/sqlite_fiscal_adapter.go:237:74: Error return value of `(*database/sql.Row).Scan` is not checked (errcheck)
+					"SELECT COUNT(*) FROM fiscal_exports WHERE period = ?", period).Scan(&exportedCount)
+					                                                                    ^
+modules/accountant_dashboard/internal/repository/sqlite_fiscal_adapter.go:238:14: Error return value of `db2.Close` is not checked (errcheck)
+				db2.Close()
+				         ^
+modules/accountant_dashboard/internal/repository/sqlite_fiscal_adapter.go:255:16: Error return value of `db.Close` is not checked (errcheck)
+	defer db.Close()
+	              ^
+modules/accountant_dashboard/internal/repository/sqlite_fiscal_adapter.go:268:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/accountant_dashboard/internal/repository/sqlite_fiscal_adapter_test.go:26:16: Error return value of `db.Close` is not checked (errcheck)
+	defer db.Close()
+	              ^
+modules/accountant_dashboard/internal/repository/sqlite_fiscal_adapter_test.go:102:15: Error return value of `os.RemoveAll` is not checked (errcheck)
+		os.RemoveAll(tempDir)
+		            ^
+modules/accountant_dashboard/internal/repository/sqlite_fiscal_adapter_test.go:230:16: Error return value of `db.Close` is not checked (errcheck)
+	defer db.Close()
+	              ^
+modules/accountant_dashboard/internal/repository/sqlite_fiscal_adapter_test.go:257:17: Error return value of `db.Close` is not checked (errcheck)
+		defer db.Close()
+		              ^
+modules/accountant_dashboard/internal/repository/sqlite_fiscal_adapter_test.go:393:16: Error return value of `db.Close` is not checked (errcheck)
+	defer db.Close()
+	              ^
+modules/accountant_dashboard/internal/handler/dashboard_handler.go:119:6: Function 'getDashboardTemplate' is too long (122 > 80) (funlen)
+func getDashboardTemplate() *template.Template {
+     ^
+modules/accountant_dashboard/internal/repository/sqlite_fiscal_adapter.go:52:31: Function 'LoadEntries' is too long (98 > 80) (funlen)
+func (r *SQLiteFiscalAdapter) LoadEntries(ctx context.Context, entityID string, period string) ([]domain.EntryDTO, error) {
+                              ^
+modules/accountant_dashboard/internal/repository/sqlite_fiscal_adapter_test.go:15:6: Function 'setupTestDatabase' is too long (90 > 80) (funlen)
+func setupTestDatabase(t *testing.T, entityID string) (string, func()) {
+     ^
+modules/accountant_dashboard/integration_test.go:14:1: cyclomatic complexity 22 of func `TestIntegration_AccountantDashboard` is high (> 15) (gocyclo)
+func TestIntegration_AccountantDashboard(t *testing.T) {
+^
+modules/accountant_dashboard/integration_test.go:150:1: cyclomatic complexity 17 of func `TestIntegration_ServiceLayer` is high (> 15) (gocyclo)
+func TestIntegration_ServiceLayer(t *testing.T) {
+^
+modules/accountant_dashboard/pkg/dashboard/factory_test.go:113:1: cyclomatic complexity 24 of func `TestRepositoryAdapter` is high (> 15) (gocyclo)
+func TestRepositoryAdapter(t *testing.T) {
+^
+modules/accountant_dashboard/pkg/dashboard/factory_test.go:281:1: cyclomatic complexity 24 of func `TestTypesAndInterfaces` is high (> 15) (gocyclo)
+func TestTypesAndInterfaces(t *testing.T) {
+^
+modules/accountant_dashboard/integration_test.go:96:6: SA5011(related information): this check suggests that the pointer can be nil (staticcheck)
+		if batch == nil {
+		   ^
+modules/accountant_dashboard/integration_test.go:100:12: SA5011: possible nil pointer dereference (staticcheck)
+		if batch.EntityID != entityID {
+		         ^
+modules/accountant_dashboard/integration_test.go:215:6: SA5011(related information): this check suggests that the pointer can be nil (staticcheck)
+		if batch == nil {
+		   ^
+modules/accountant_dashboard/integration_test.go:219:12: SA5011: possible nil pointer dereference (staticcheck)
+		if batch.EntityID != entityID {
+		         ^
+modules/accountant_dashboard/internal/service/translator_service_test.go:185:5: SA5011(related information): this check suggests that the pointer can be nil (staticcheck)
+	if batch == nil {
+	   ^
+modules/accountant_dashboard/internal/service/translator_service_test.go:193:11: SA5011: possible nil pointer dereference (staticcheck)
+	if batch.EntityID != "test_entity" {
+	         ^
+modules/accountant_dashboard/pkg/dashboard/factory_test.go:97:8: QF1011: could omit type DashboardService from declaration; it will be inferred from the right-hand side (staticcheck)
+	var _ DashboardService = service
+	      ^
+modules/accountant_dashboard/pkg/dashboard/factory.go:126:6: type repositoryAdapter is unused (unused)
+type repositoryAdapter struct {
+     ^
+modules/accountant_dashboard/pkg/dashboard/factory.go:130:29: func (*repositoryAdapter).LoadEntries is unused (unused)
+func (a *repositoryAdapter) LoadEntries(ctx context.Context, entityID string, period string) ([]EntryDTO, error) {
+                            ^
+modules/accountant_dashboard/pkg/dashboard/factory.go:144:29: func (*repositoryAdapter).RegisterExport is unused (unused)
+func (a *repositoryAdapter) RegisterExport(ctx context.Context, entityID string, batch *FiscalBatch) error {
+                            ^
+modules/accountant_dashboard/pkg/dashboard/factory.go:149:29: func (*repositoryAdapter).ListPendingEntities is unused (unused)
+func (a *repositoryAdapter) ListPendingEntities(ctx context.Context, period string) ([]string, error) {
+                            ^
+modules/accountant_dashboard/pkg/dashboard/factory.go:153:29: func (*repositoryAdapter).GetExportHistory is unused (unused)
+func (a *repositoryAdapter) GetExportHistory(ctx context.Context, entityID string, period string) ([]FiscalExportLog, error) {
+                            ^
+43 issues:
+* dupl: 2
+* errcheck: 22
+* funlen: 3
+* gocyclo: 4
+* staticcheck: 7
+* unused: 5
+
+===== budget =====
+modules/budget/internal/repository/sqlite_budget.go:153:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/budget/internal/repository/sqlite_budget.go:215:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/budget/internal/domain/budget_test.go:84:6: Function 'TestBudgetPlan_CalculateExecution' is too long (84 > 80) (funlen)
+func TestBudgetPlan_CalculateExecution(t *testing.T) {
+     ^
+modules/budget/pkg/budget/api.go:188:6: func domainToBudgetExecution is unused (unused)
+func domainToBudgetExecution(exec domain.BudgetExecution) *BudgetExecution {
+     ^
+modules/budget/pkg/budget/api.go:203:6: func serviceToBudgetSummary is unused (unused)
+func serviceToBudgetSummary(summary *service.BudgetSummary) *BudgetSummary {
+     ^
+5 issues:
+* errcheck: 2
+* funlen: 1
+* unused: 2
+
+===== cash_flow =====
+modules/cash_flow/cash_test.go:12:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/cash_flow/cash_test.go:82:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/cash_flow/cash_test.go:109:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+3 issues:
+* errcheck: 3
+
+===== core_lume =====
+modules/core_lume/internal/repository/das_mei_repository.go:120: 120-158 lines are duplicate of `internal/repository/das_mei_repository.go:160-198` (dupl)
+func (r *SQLiteDASMEIRepository) ListByEntity(entityID string) ([]*domain.DASMEI, error) {
+	db, err := r.GetDB(entityID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get connection: %w", err)
+	}
+
+	rows, err := db.Query(
+		`SELECT id, entity_id, competencia, valor_devido, valor_pago, data_vencimento,
+		data_pagamento, status, salario_minimo, activity_type, created_at, updated_at
+		FROM das_mei WHERE entity_id = ? ORDER BY competencia DESC`,
+		entityID,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query DAS MEI list: %w", err)
+	}
+	defer rows.Close()
+
+	var dasList []*domain.DASMEI
+	for rows.Next() {
+		var das domain.DASMEI
+		var statusStr, activityStr string
+
+		if err := rows.Scan(&das.ID, &das.EntityID, &das.Competencia, &das.ValorDevido, &das.ValorPago,
+			&das.DataVencimento, &das.DataPagamento, &statusStr, &das.SalarioMinimo,
+			&activityStr, &das.CreatedAt, &das.UpdatedAt); err != nil {
+			return nil, fmt.Errorf("failed to scan DAS MEI: %w", err)
+		}
+
+		das.Status = domain.DASMEIStatus(statusStr)
+		das.ActivityType = domain.ActivityType(activityStr)
+		dasList = append(dasList, &das)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("error iterating rows: %w", err)
+	}
+
+	return dasList, nil
+}
+modules/core_lume/internal/repository/das_mei_repository.go:160: 160-198 lines are duplicate of `internal/repository/das_mei_repository.go:120-158` (dupl)
+func (r *SQLiteDASMEIRepository) ListPending(entityID string) ([]*domain.DASMEI, error) {
+	db, err := r.GetDB(entityID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get connection: %w", err)
+	}
+
+	rows, err := db.Query(
+		`SELECT id, entity_id, competencia, valor_devido, valor_pago, data_vencimento,
+		data_pagamento, status, salario_minimo, activity_type, created_at, updated_at
+		FROM das_mei WHERE entity_id = ? AND status = 'PENDENTE' ORDER BY data_vencimento ASC`,
+		entityID,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query pending DAS MEI: %w", err)
+	}
+	defer rows.Close()
+
+	var dasList []*domain.DASMEI
+	for rows.Next() {
+		var das domain.DASMEI
+		var statusStr, activityStr string
+
+		if err := rows.Scan(&das.ID, &das.EntityID, &das.Competencia, &das.ValorDevido, &das.ValorPago,
+			&das.DataVencimento, &das.DataPagamento, &statusStr, &das.SalarioMinimo,
+			&activityStr, &das.CreatedAt, &das.UpdatedAt); err != nil {
+			return nil, fmt.Errorf("failed to scan DAS MEI: %w", err)
+		}
+
+		das.Status = domain.DASMEIStatus(statusStr)
+		das.ActivityType = domain.ActivityType(activityStr)
+		dasList = append(dasList, &das)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("error iterating rows: %w", err)
+	}
+
+	return dasList, nil
+}
+modules/core_lume/internal/repository/sqlite.go:497: 497-529 lines are duplicate of `internal/repository/sqlite.go:531-563` (dupl)
+func (r *SQLiteMemberRepository) FindByID(entityID, memberID string) (*domain.Member, error) {
+	db, err := r.GetDB(entityID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get connection: %w", err)
+	}
+
+	var member domain.Member
+	var joinedAt int64
+	var createdAt int64
+	var updatedAt int64
+	var skillsStr string
+
+	err = db.QueryRow(
+		`SELECT id, entity_id, name, email, phone, cpf, role, status, joined_at, skills, created_at, updated_at
+		FROM members WHERE id = ? AND entity_id = ?`,
+		memberID, entityID,
+	).Scan(&member.ID, &member.EntityID, &member.Name, &member.Email, &member.Phone, &member.CPF,
+		&member.Role, &member.Status, &joinedAt, &skillsStr, &createdAt, &updatedAt)
+
+	if err == sql.ErrNoRows {
+		return nil, fmt.Errorf("member not found")
+	}
+	if err != nil {
+		return nil, fmt.Errorf("failed to query member: %w", err)
+	}
+
+	member.JoinedAt = time.Unix(joinedAt, 0)
+	member.CreatedAt = time.Unix(createdAt, 0)
+	member.UpdatedAt = time.Unix(updatedAt, 0)
+	member.Skills = parseSkills(skillsStr)
+
+	return &member, nil
+}
+modules/core_lume/internal/repository/sqlite.go:531: 531-563 lines are duplicate of `internal/repository/sqlite.go:497-529` (dupl)
+func (r *SQLiteMemberRepository) FindByEmail(entityID, email string) (*domain.Member, error) {
+	db, err := r.GetDB(entityID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get connection: %w", err)
+	}
+
+	var member domain.Member
+	var joinedAt int64
+	var createdAt int64
+	var updatedAt int64
+	var skillsStr string
+
+	err = db.QueryRow(
+		`SELECT id, entity_id, name, email, phone, cpf, role, status, joined_at, skills, created_at, updated_at
+		FROM members WHERE email = ? AND entity_id = ?`,
+		email, entityID,
+	).Scan(&member.ID, &member.EntityID, &member.Name, &member.Email, &member.Phone, &member.CPF,
+		&member.Role, &member.Status, &joinedAt, &skillsStr, &createdAt, &updatedAt)
+
+	if err == sql.ErrNoRows {
+		return nil, fmt.Errorf("member not found")
+	}
+	if err != nil {
+		return nil, fmt.Errorf("failed to query member: %w", err)
+	}
+
+	member.JoinedAt = time.Unix(joinedAt, 0)
+	member.CreatedAt = time.Unix(createdAt, 0)
+	member.UpdatedAt = time.Unix(updatedAt, 0)
+	member.Skills = parseSkills(skillsStr)
+
+	return &member, nil
+}
+modules/core_lume/internal/ledger/service.go:94:19: Error return value of `tx.Rollback` is not checked (errcheck)
+	defer tx.Rollback()
+	                 ^
+modules/core_lume/internal/repository/das_mei_repository.go:135:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/core_lume/internal/repository/das_mei_repository.go:175:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/core_lume/internal/repository/das_mei_repository.go:217:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/core_lume/internal/repository/eligibility_repository_test.go:48:11: Error return value of `db.Close` is not checked (errcheck)
+		db.Close()
+		        ^
+modules/core_lume/internal/repository/help_repository.go:186:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/core_lume/internal/repository/help_repository.go:220:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/core_lume/internal/repository/help_repository.go:250:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/core_lume/internal/repository/help_repository_test.go:182:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(&domain.HelpTopic{
+	         ^
+modules/core_lume/internal/repository/help_repository_test.go:188:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(&domain.HelpTopic{
+	         ^
+modules/core_lume/internal/repository/help_repository_test.go:194:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(&domain.HelpTopic{
+	         ^
+modules/core_lume/internal/repository/help_repository_test.go:224:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(&domain.HelpTopic{
+	         ^
+modules/core_lume/internal/repository/help_repository_test.go:231:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(&domain.HelpTopic{
+	         ^
+modules/core_lume/internal/repository/help_repository_test.go:280:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(&domain.HelpTopic{
+	         ^
+modules/core_lume/internal/repository/help_repository_test.go:286:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(&domain.HelpTopic{
+	         ^
+modules/core_lume/internal/repository/help_repository_test.go:314:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(topic)
+	         ^
+modules/core_lume/internal/repository/help_repository_test.go:374:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(topic)
+	         ^
+modules/core_lume/internal/repository/ledger_test.go:14:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/core_lume/internal/repository/ledger_test.go:133:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/core_lume/internal/repository/member_test.go:21:14: Error return value of `lm.CloseAll` is not checked (errcheck)
+		lm.CloseAll()
+		           ^
+modules/core_lume/internal/repository/sqlite.go:136:15: Error return value of `tx.Rollback` is not checked (errcheck)
+			tx.Rollback()
+			           ^
+modules/core_lume/internal/repository/sqlite.go:273:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/core_lume/internal/repository/sqlite.go:371:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/core_lume/internal/repository/sqlite.go:403:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/core_lume/internal/repository/sqlite.go:579:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/core_lume/internal/repository/sqlite.go:622:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/core_lume/internal/repository/transaction_test.go:15:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/core_lume/internal/service/eligibility_service_test.go:198:15: Error return value of `eligRepo.Save` is not checked (errcheck)
+	eligRepo.Save(existingProfile)
+	             ^
+modules/core_lume/internal/service/eligibility_service_test.go:264:15: Error return value of `eligRepo.Save` is not checked (errcheck)
+	eligRepo.Save(profile)
+	             ^
+modules/core_lume/internal/service/eligibility_service_test.go:319:15: Error return value of `eligRepo.Save` is not checked (errcheck)
+	eligRepo.Save(profile)
+	             ^
+modules/core_lume/internal/service/help_service_test.go:104:17: Error return value of `repo.SeedTopics` is not checked (errcheck)
+	repo.SeedTopics()
+	               ^
+modules/core_lume/internal/service/help_service_test.go:146:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(topic)
+	         ^
+modules/core_lume/internal/service/help_service_test.go:166:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(&domain.HelpTopic{
+	         ^
+modules/core_lume/internal/service/help_service_test.go:172:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(&domain.HelpTopic{
+	         ^
+modules/core_lume/internal/service/help_service_test.go:178:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(&domain.HelpTopic{
+	         ^
+modules/core_lume/internal/service/help_service_test.go:213:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(&domain.HelpTopic{
+	         ^
+modules/core_lume/internal/service/help_service_test.go:220:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(&domain.HelpTopic{
+	         ^
+modules/core_lume/internal/service/help_service_test.go:261:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(&domain.HelpTopic{
+	         ^
+modules/core_lume/internal/service/help_service_test.go:267:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(&domain.HelpTopic{
+	         ^
+modules/core_lume/internal/service/help_service_test.go:273:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(&domain.HelpTopic{
+	         ^
+modules/core_lume/internal/service/help_service_test.go:279:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(&domain.HelpTopic{
+	         ^
+modules/core_lume/internal/service/help_service_test.go:314:11: Error return value of `repo.Save` is not checked (errcheck)
+	repo.Save(&domain.HelpTopic{
+	         ^
+modules/core_lume/internal/social/valuation.go:107:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/core_lume/pkg/ledger/repository.go:81:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/core_lume/internal/domain/das_mei_test.go:78:6: Function 'TestDASMEI_Validate' is too long (97 > 80) (funlen)
+func TestDASMEI_Validate(t *testing.T) {
+     ^
+modules/core_lume/internal/repository/eligibility_repository_test.go:337:6: Function 'TestSQLiteEligibilityRepository_BoolConversion' is too long (90 > 80) (funlen)
+func TestSQLiteEligibilityRepository_BoolConversion(t *testing.T) {
+     ^
+modules/core_lume/internal/repository/member_test.go:87:6: Function 'TestSQLiteMemberRepository_ListByEntity' is too long (83 > 80) (funlen)
+func TestSQLiteMemberRepository_ListByEntity(t *testing.T) {
+     ^
+modules/core_lume/internal/repository/ledger_test.go:11:1: cyclomatic complexity 17 of func `TestSQLiteLedgerRepository_GetBalance` is high (> 15) (gocyclo)
+func TestSQLiteLedgerRepository_GetBalance(t *testing.T) {
+^
+modules/core_lume/internal/repository/transaction_test.go:12:1: cyclomatic complexity 21 of func `TestSQLiteLedgerRepository_CreateEntryWithPostingsTx` is high (> 15) (gocyclo)
+func TestSQLiteLedgerRepository_CreateEntryWithPostingsTx(t *testing.T) {
+^
+modules/core_lume/internal/domain/validator.go:57:3: QF1003: could use tagged switch on posting.Direction (staticcheck)
+		if posting.Direction == "DEBIT" {
+		^
+modules/core_lume/internal/domain/validator.go:121:3: QF1003: could use tagged switch on posting.Direction (staticcheck)
+		if posting.Direction == "DEBIT" {
+		^
+modules/core_lume/internal/service/eligibility_service.go:160:2: SA9003: empty branch (staticcheck)
+	if profile.FinalidadeCredito == "" {
+	^
+modules/core_lume/internal/service/eligibility_service.go:163:2: SA9003: empty branch (staticcheck)
+	if profile.TipoEntidade == "" {
+	^
+modules/core_lume/internal/repository/help_repository_test.go:12:6: type mockLifecycleManagerForHelp is unused (unused)
+type mockLifecycleManagerForHelp struct {
+     ^
+modules/core_lume/internal/repository/help_repository_test.go:16:39: func (*mockLifecycleManagerForHelp).GetConnection is unused (unused)
+func (m *mockLifecycleManagerForHelp) GetConnection(entityID string) (interface{}, error) {
+                                      ^
+modules/core_lume/internal/repository/help_repository_test.go:20:39: func (*mockLifecycleManagerForHelp).GetCentralConnection is unused (unused)
+func (m *mockLifecycleManagerForHelp) GetCentralConnection() (interface{}, error) {
+                                      ^
+modules/core_lume/internal/repository/help_repository_test.go:24:39: func (*mockLifecycleManagerForHelp).CloseConnection is unused (unused)
+func (m *mockLifecycleManagerForHelp) CloseConnection(entityID string) error {
+                                      ^
+modules/core_lume/internal/repository/help_repository_test.go:28:39: func (*mockLifecycleManagerForHelp).CloseAll is unused (unused)
+func (m *mockLifecycleManagerForHelp) CloseAll() error {
+                                      ^
+modules/core_lume/internal/repository/help_repository_test.go:32:39: func (*mockLifecycleManagerForHelp).EntityExists is unused (unused)
+func (m *mockLifecycleManagerForHelp) EntityExists(entityID string) (bool, error) {
+                                      ^
+modules/core_lume/internal/repository/help_repository_test.go:36:39: func (*mockLifecycleManagerForHelp).CreateEntity is unused (unused)
+func (m *mockLifecycleManagerForHelp) CreateEntity(entityID, entityName string) error {
+                                      ^
+64 issues:
+* dupl: 4
+* errcheck: 44
+* funlen: 3
+* gocyclo: 2
+* staticcheck: 4
+* unused: 7
+
+===== distribution =====
+modules/distribution/distribution_test.go:146:32: Error return value of `distService.SubmitForApproval` is not checked (errcheck)
+		distService.SubmitForApproval(dist.ID)
+		                             ^
+modules/distribution/distribution_test.go:181:32: Error return value of `distService.SubmitForApproval` is not checked (errcheck)
+		distService.SubmitForApproval(dist.ID)
+		                             ^
+modules/distribution/distribution_test.go:191:34: Error return value of `distService.ApproveWithDecision` is not checked (errcheck)
+		distService.ApproveWithDecision(dist.ID, decision.ID)
+		                               ^
+modules/distribution/distribution_test.go:216:32: Error return value of `distService.SubmitForApproval` is not checked (errcheck)
+		distService.SubmitForApproval(dist.ID)
+		                             ^
+modules/distribution/distribution_test.go:226:34: Error return value of `distService.ApproveWithDecision` is not checked (errcheck)
+		distService.ApproveWithDecision(dist.ID, decision.ID)
+		                               ^
+modules/distribution/distribution_test.go:227:34: Error return value of `distService.ExecuteDistribution` is not checked (errcheck)
+		distService.ExecuteDistribution(dist.ID)
+		                               ^
+modules/distribution/distribution_test.go:276:32: Error return value of `distService.SubmitForApproval` is not checked (errcheck)
+		distService.SubmitForApproval(dist.ID)
+		                             ^
+modules/distribution/distribution_test.go:29:1: cyclomatic complexity 31 of func `TestDistribution_FlowComplete` is high (> 15) (gocyclo)
+func TestDistribution_FlowComplete(t *testing.T) {
+^
+modules/distribution/internal/service/distribution_service.go:142:37: SA1012: do not pass a nil Context, even if a function permits it; pass context.TODO if you are unsure about which Context to use (staticcheck)
+	id, err := s.distributionRepo.Save(nil, dist)
+	                                   ^
+modules/distribution/internal/service/distribution_service.go:152:50: SA1012: do not pass a nil Context, even if a function permits it; pass context.TODO if you are unsure about which Context to use (staticcheck)
+		memberID, err := s.distributionRepo.SaveMember(nil, member)
+		                                               ^
+modules/distribution/internal/service/distribution_service.go:165:43: SA1012: do not pass a nil Context, even if a function permits it; pass context.TODO if you are unsure about which Context to use (staticcheck)
+	dist, err := s.distributionRepo.FindByID(nil, distributionID)
+	                                         ^
+modules/distribution/internal/service/distribution_service.go:175:41: SA1012: do not pass a nil Context, even if a function permits it; pass context.TODO if you are unsure about which Context to use (staticcheck)
+	return s.distributionRepo.UpdateStatus(nil, distributionID, domain.StatusPendingApproval)
+	                                       ^
+modules/distribution/internal/service/distribution_service.go:182:43: SA1012: do not pass a nil Context, even if a function permits it; pass context.TODO if you are unsure about which Context to use (staticcheck)
+	decision, err := s.assemblyRepo.FindByID(nil, decisionID)
+	                                         ^
+modules/distribution/internal/service/distribution_service.go:191:43: SA1012: do not pass a nil Context, even if a function permits it; pass context.TODO if you are unsure about which Context to use (staticcheck)
+	dist, err := s.distributionRepo.FindByID(nil, distributionID)
+	                                         ^
+modules/distribution/internal/service/distribution_service.go:202:56: SA1012: do not pass a nil Context, even if a function permits it; pass context.TODO if you are unsure about which Context to use (staticcheck)
+	if err := s.distributionRepo.UpdateAssemblyDecisionID(nil, distributionID, decisionID); err != nil {
+	                                                      ^
+modules/distribution/internal/service/distribution_service.go:205:44: SA1012: do not pass a nil Context, even if a function permits it; pass context.TODO if you are unsure about which Context to use (staticcheck)
+	if err := s.distributionRepo.UpdateStatus(nil, distributionID, domain.StatusApproved); err != nil {
+	                                          ^
+modules/distribution/internal/service/distribution_service.go:215:43: SA1012: do not pass a nil Context, even if a function permits it; pass context.TODO if you are unsure about which Context to use (staticcheck)
+	dist, err := s.distributionRepo.FindByID(nil, distributionID)
+	                                         ^
+modules/distribution/internal/service/distribution_service.go:269:46: SA1012: do not pass a nil Context, even if a function permits it; pass context.TODO if you are unsure about which Context to use (staticcheck)
+		if _, err := s.distributionRepo.SaveMember(nil, member); err != nil {
+		                                           ^
+modules/distribution/internal/service/distribution_service.go:275:46: SA1012: do not pass a nil Context, even if a function permits it; pass context.TODO if you are unsure about which Context to use (staticcheck)
+	if err := s.distributionRepo.MarkAsExecuted(nil, distributionID, now); err != nil {
+	                                            ^
+modules/distribution/internal/service/distribution_service.go:301:44: SA1012: do not pass a nil Context, even if a function permits it; pass context.TODO if you are unsure about which Context to use (staticcheck)
+	return s.distributionRepo.SaveLedgerEntry(nil, entityID, entry)
+	                                          ^
+modules/distribution/internal/service/distribution_service.go:306:43: SA1012: do not pass a nil Context, even if a function permits it; pass context.TODO if you are unsure about which Context to use (staticcheck)
+	dist, err := s.distributionRepo.FindByID(nil, distributionID)
+	                                         ^
+modules/distribution/internal/service/distribution_service.go:312:63: SA1012: do not pass a nil Context, even if a function permits it; pass context.TODO if you are unsure about which Context to use (staticcheck)
+	members, err := s.distributionRepo.FindMembersByDistribution(nil, distributionID)
+	                                                             ^
+22 issues:
+* errcheck: 7
+* gocyclo: 1
+* staticcheck: 14
+
+===== integrations =====
+modules/integrations/integration_test.go:17:16: Error return value of `db.Close` is not checked (errcheck)
+	defer db.Close()
+	              ^
+modules/integrations/internal/repository/mock.go:68:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/integrations/internal/repository/mock.go:186:12: Error return value of `r.db.Exec` is not checked (errcheck)
+		r.db.Exec(
+		         ^
+modules/integrations/internal/repository/mock.go:247:12: Error return value of `r.db.Exec` is not checked (errcheck)
+		r.db.Exec(
+		         ^
+modules/integrations/internal/repository/mock.go:303:12: Error return value of `r.db.Exec` is not checked (errcheck)
+		r.db.Exec(
+		         ^
+modules/integrations/internal/repository/mock.go:348:12: Error return value of `r.db.Exec` is not checked (errcheck)
+		r.db.Exec(
+		         ^
+modules/integrations/internal/repository/mock.go:427:12: Error return value of `r.db.Exec` is not checked (errcheck)
+		r.db.Exec(
+		         ^
+modules/integrations/internal/repository/mock.go:503:12: Error return value of `r.db.Exec` is not checked (errcheck)
+		r.db.Exec(
+		         ^
+modules/integrations/internal/repository/mock.go:576:12: Error return value of `r.db.Exec` is not checked (errcheck)
+		r.db.Exec(
+		         ^
+modules/integrations/internal/repository/mock.go:623:12: Error return value of `r.db.Exec` is not checked (errcheck)
+		r.db.Exec(
+		         ^
+modules/integrations/internal/service/integration_service.go:89:19: Error return value of `s.LogIntegration` is not checked (errcheck)
+		s.LogIntegration(ctx, entityID, "SEFAZ.EmitirNFe", domain.StatusFailed, nfe, err.Error())
+		                ^
+modules/integrations/internal/service/integration_service.go:92:18: Error return value of `s.LogIntegration` is not checked (errcheck)
+	s.LogIntegration(ctx, entityID, "SEFAZ.EmitirNFe", domain.StatusSuccess, nfe, resp)
+	                ^
+modules/integrations/internal/service/integration_service.go:100:19: Error return value of `s.LogIntegration` is not checked (errcheck)
+		s.LogIntegration(ctx, entityID, "MTE.EnviarRAIS", domain.StatusFailed, rais, err.Error())
+		                ^
+modules/integrations/internal/service/integration_service.go:103:18: Error return value of `s.LogIntegration` is not checked (errcheck)
+	s.LogIntegration(ctx, entityID, "MTE.EnviarRAIS", domain.StatusSuccess, rais, resp)
+	                ^
+modules/integrations/internal/service/integration_service.go:111:19: Error return value of `s.LogIntegration` is not checked (errcheck)
+		s.LogIntegration(ctx, entityID, "MDS.EnviarRelatorioSocial", domain.StatusFailed, relatorio, err.Error())
+		                ^
+modules/integrations/internal/service/integration_service.go:114:18: Error return value of `s.LogIntegration` is not checked (errcheck)
+	s.LogIntegration(ctx, entityID, "MDS.EnviarRelatorioSocial", domain.StatusSuccess, relatorio, resp)
+	                ^
+modules/integrations/integration_test.go:11:6: Function 'TestIntegrationService_Mock' is too long (108 > 80) (funlen)
+func TestIntegrationService_Mock(t *testing.T) {
+     ^
+17 issues:
+* errcheck: 16
+* funlen: 1
+
+===== integration_test =====
+modules/integration_test/functional_test.go:59:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/integration_test/functional_test.go:62:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/integration_test/functional_test.go:114:16: Error return value of `db.Close` is not checked (errcheck)
+	defer db.Close()
+	              ^
+modules/integration_test/integrations_e2e_test.go:21:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/integration_test/integrations_e2e_test.go:42:10: Error return value of `db.Exec` is not checked (errcheck)
+		db.Exec(`INSERT OR IGNORE INTO accounts (id, code, name, account_type, created_at) VALUES 
+		       ^
+modules/integration_test/integrations_e2e_test.go:59:23: Error return value of `socialSvc.RecordWork` is not checked (errcheck)
+		socialSvc.RecordWork(entityID, &social.WorkRecord{
+		                    ^
+modules/integration_test/integrations_e2e_test.go:67:31: Error return value of `ledgerSvc.RecordTransaction` is not checked (errcheck)
+			ledgerSvc.RecordTransaction(entityID, &ledger.Transaction{
+			                           ^
+modules/integration_test/integrations_e2e_test.go:78:31: Error return value of `governanceSvc.RecordDecision` is not checked (errcheck)
+		governanceSvc.RecordDecision(entityID, "Aprovação", "Aprovação de estatuto")
+		                            ^
+modules/integration_test/integrations_e2e_test.go:256:30: Error return value of `ledgerSvc.RecordTransaction` is not checked (errcheck)
+		ledgerSvc.RecordTransaction(entityID, &ledger.Transaction{
+		                           ^
+modules/integration_test/integrations_e2e_test.go:293:31: Error return value of `governanceSvc.RecordDecision` is not checked (errcheck)
+		governanceSvc.RecordDecision(entityID2, "Definição de Preços", "Definição de preços de venda")
+		                            ^
+modules/integration_test/integrations_e2e_test.go:294:31: Error return value of `governanceSvc.RecordDecision` is not checked (errcheck)
+		governanceSvc.RecordDecision(entityID2, "Organização do Trabalho", "Organização das equipes")
+		                            ^
+modules/integration_test/integrations_e2e_test.go:303:31: Error return value of `governanceSvc.RecordDecision` is not checked (errcheck)
+		governanceSvc.RecordDecision(entityID2, "Formalização", "Aprovação do estatuto")
+		                            ^
+modules/integration_test/functional_test.go:57:1: cyclomatic complexity 19 of func `TestFullMonthSimulation` is high (> 15) (gocyclo)
+func TestFullMonthSimulation(t *testing.T) {
+^
+modules/integration_test/integrations_e2e_test.go:17:1: cyclomatic complexity 19 of func `TestE2E_IntegracoesGovernamentais` is high (> 15) (gocyclo)
+func TestE2E_IntegracoesGovernamentais(t *testing.T) {
+^
+modules/integration_test/journey_e2e_test.go:35:1: cyclomatic complexity 55 of func `TestJourneyE2E_SonhoSolidario` is high (> 15) (gocyclo)
+func TestJourneyE2E_SonhoSolidario(t *testing.T) {
+^
+15 issues:
+* errcheck: 12
+* gocyclo: 3
+
+===== legal_facade =====
+modules/legal_facade/dossier_test.go:29:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/legal_facade/dossier_test.go:32:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/legal_facade/dossier_test.go:177:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/legal_facade/dossier_test.go:180:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/legal_facade/internal/document/legal_repository.go:102:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/legal_facade/sprint03_test.go:16:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/legal_facade/sprint03_test.go:19:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/legal_facade/sprint03_test.go:215:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/legal_facade/sprint03_test.go:218:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/legal_facade/sprint03_test.go:225:22: Error return value of `sgHandler.RecordWork` is not checked (errcheck)
+	sgHandler.RecordWork(usecase.WorkRequest{
+	                    ^
+modules/legal_facade/sprint03_test.go:228:22: Error return value of `sgHandler.RecordWork` is not checked (errcheck)
+	sgHandler.RecordWork(usecase.WorkRequest{
+	                    ^
+modules/legal_facade/sprint03_test.go:231:22: Error return value of `sgHandler.RecordWork` is not checked (errcheck)
+	sgHandler.RecordWork(usecase.WorkRequest{
+	                    ^
+modules/legal_facade/sprint03_test.go:235:22: Error return value of `opHandler.RecordSale` is not checked (errcheck)
+	opHandler.RecordSale(usecase.SaleRequest{
+	                    ^
+modules/legal_facade/internal/document/generator.go:230:21: Function 'GenerateDossier' is too long (110 > 80) (funlen)
+func (g *Generator) GenerateDossier(entityID string, entityName string, status string) (string, string, error) {
+                    ^
+modules/legal_facade/dossier_test.go:27:1: cyclomatic complexity 19 of func `TestGenerateDossier` is high (> 15) (gocyclo)
+func TestGenerateDossier(t *testing.T) {
+^
+modules/legal_facade/sprint03_test.go:14:1: cyclomatic complexity 26 of func `TestSprint03_DoD` is high (> 15) (gocyclo)
+func TestSprint03_DoD(t *testing.T) {
+^
+modules/legal_facade/dossier_test.go:213:6: QF1001: could apply De Morgan's law (staticcheck)
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
+		   ^
+modules/legal_facade/sprint03_test.go:86:4: QF1003: could use tagged switch on calc.Members[i].MemberID (staticcheck)
+			if calc.Members[i].MemberID == "socio_001" {
+			^
+18 issues:
+* errcheck: 13
+* funlen: 1
+* gocyclo: 2
+* staticcheck: 2
+
+===== lifecycle =====
+modules/lifecycle/internal/domain/enterprise_accountant_test.go:71:18: Error return value of `link3.Deactivate` is not checked (errcheck)
+	link3.Deactivate(time.Now().UTC().Add(24 * time.Hour))
+	                ^
+modules/lifecycle/internal/domain/enterprise_accountant_test.go:84:17: Error return value of `link.Deactivate` is not checked (errcheck)
+	link.Deactivate(time.Now().UTC().Add(24 * time.Hour))
+	               ^
+modules/lifecycle/internal/domain/enterprise_accountant_test.go:123:17: Error return value of `link.Deactivate` is not checked (errcheck)
+	link.Deactivate(now.Add(24 * time.Hour))
+	               ^
+modules/lifecycle/internal/domain/enterprise_accountant_test.go:152:18: Error return value of `link2.Deactivate` is not checked (errcheck)
+	link2.Deactivate(endDate)
+	                ^
+modules/lifecycle/internal/domain/enterprise_accountant_test.go:172:17: Error return value of `link.Deactivate` is not checked (errcheck)
+	link.Deactivate(time.Now().UTC().Add(24 * time.Hour))
+	               ^
+modules/lifecycle/internal/repository/accountant_link_repo.go:116:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/lifecycle/internal/repository/accountant_link_repo.go:129:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/lifecycle/internal/repository/accountant_link_repo.go:150:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/lifecycle/internal/repository/accountant_link_repo.go:172:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/lifecycle/internal/repository/accountant_link_repo.go:274:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/lifecycle/internal/repository/accountant_link_repo.go:298:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/lifecycle/internal/repository/accountant_link_repo.go:317:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/lifecycle/internal/service/accountant_link_service_test.go:311:17: Error return value of `link.Deactivate` is not checked (errcheck)
+	link.Deactivate(time.Now().UTC())
+	               ^
+modules/lifecycle/internal/service/accountant_link_service_test.go:330:24: Error return value of `service.DeactivateLink` is not checked (errcheck)
+	service.DeactivateLink(link.ID, "ent_123", "user_789")
+	                      ^
+modules/lifecycle/manager_test.go:13:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/lifecycle/manager_test.go:16:26: Error return value of `sqliteMgr.CloseAll` is not checked (errcheck)
+	defer sqliteMgr.CloseAll()
+	                        ^
+modules/lifecycle/manager_test.go:23:16: Error return value of `db.Close` is not checked (errcheck)
+	defer db.Close()
+	              ^
+modules/lifecycle/manager_test.go:33:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/lifecycle/manager_test.go:36:26: Error return value of `sqliteMgr.CloseAll` is not checked (errcheck)
+	defer sqliteMgr.CloseAll()
+	                        ^
+modules/lifecycle/manager_test.go:43:16: Error return value of `db.Close` is not checked (errcheck)
+	defer db.Close()
+	              ^
+modules/lifecycle/manager_test.go:59:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/lifecycle/manager_test.go:62:26: Error return value of `sqliteMgr.CloseAll` is not checked (errcheck)
+	defer sqliteMgr.CloseAll()
+	                        ^
+modules/lifecycle/manager_test.go:69:16: Error return value of `db.Close` is not checked (errcheck)
+	defer db.Close()
+	              ^
+modules/lifecycle/manager_test.go:96:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/lifecycle/manager_test.go:99:26: Error return value of `sqliteMgr.CloseAll` is not checked (errcheck)
+	defer sqliteMgr.CloseAll()
+	                        ^
+modules/lifecycle/manager_test.go:106:16: Error return value of `db.Close` is not checked (errcheck)
+	defer db.Close()
+	              ^
+modules/lifecycle/manager_test.go:121:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/lifecycle/manager_test.go:124:26: Error return value of `sqliteMgr.CloseAll` is not checked (errcheck)
+	defer sqliteMgr.CloseAll()
+	                        ^
+modules/lifecycle/manager_test.go:131:16: Error return value of `db.Close` is not checked (errcheck)
+	defer db.Close()
+	              ^
+modules/lifecycle/manager_test.go:146:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/lifecycle/manager_test.go:149:26: Error return value of `sqliteMgr.CloseAll` is not checked (errcheck)
+	defer sqliteMgr.CloseAll()
+	                        ^
+modules/lifecycle/pkg/lifecycle/sqlite.go:75:11: Error return value of `db.Close` is not checked (errcheck)
+		db.Close()
+		        ^
+modules/lifecycle/pkg/lifecycle/sqlite.go:80:11: Error return value of `db.Close` is not checked (errcheck)
+		db.Close()
+		        ^
+modules/lifecycle/pkg/lifecycle/sqlite.go:90:11: Error return value of `db.Close` is not checked (errcheck)
+		db.Close()
+		        ^
+modules/lifecycle/pkg/lifecycle/sqlite.go:163:11: Error return value of `db.Close` is not checked (errcheck)
+		db.Close()
+		        ^
+modules/lifecycle/pkg/lifecycle/sqlite.go:168:11: Error return value of `db.Close` is not checked (errcheck)
+		db.Close()
+		        ^
+modules/lifecycle/pkg/lifecycle/sqlite.go:178:11: Error return value of `db.Close` is not checked (errcheck)
+		db.Close()
+		        ^
+modules/lifecycle/internal/repository/migration.go:14:20: Function 'RunMigrations' is too long (135 > 80) (funlen)
+func (m *Migrator) RunMigrations(db *sql.DB) error {
+                   ^
+38 issues:
+* errcheck: 37
+* funlen: 1
+
+===== pdv_ui =====
+modules/pdv_ui/pdv_test.go:13:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/pdv_ui/pdv_test.go:16:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/pdv_ui/pdv_test.go:140:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/pdv_ui/pdv_test.go:143:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/pdv_ui/pdv_test.go:162:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/pdv_ui/pdv_test.go:165:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/pdv_ui/internal/handler/pricing_handler_test.go:10:6: Function 'TestPricingHandler_HandleCalculatePrice' is too long (82 > 80) (funlen)
+func TestPricingHandler_HandleCalculatePrice(t *testing.T) {
+     ^
+modules/pdv_ui/pdv_test.go:11:1: cyclomatic complexity 17 of func `TestSprint02_DoD` is high (> 15) (gocyclo)
+func TestSprint02_DoD(t *testing.T) {
+^
+modules/pdv_ui/internal/service/pricing_service_test.go:233:8: QF1011: could omit type int64 from declaration; it will be inferred from the right-hand side (staticcheck)
+	var _ int64 = result.MaterialCost
+	      ^
+modules/pdv_ui/internal/service/pricing_service_test.go:234:8: QF1011: could omit type int64 from declaration; it will be inferred from the right-hand side (staticcheck)
+	var _ int64 = result.LaborMinutes
+	      ^
+modules/pdv_ui/internal/service/pricing_service_test.go:235:8: QF1011: could omit type int64 from declaration; it will be inferred from the right-hand side (staticcheck)
+	var _ int64 = result.LaborRate
+	      ^
+modules/pdv_ui/internal/service/pricing_service_test.go:236:8: QF1011: could omit type int64 from declaration; it will be inferred from the right-hand side (staticcheck)
+	var _ int64 = result.LaborValue
+	      ^
+modules/pdv_ui/internal/service/pricing_service_test.go:237:8: QF1011: could omit type int64 from declaration; it will be inferred from the right-hand side (staticcheck)
+	var _ int64 = result.FatesReserve
+	      ^
+modules/pdv_ui/internal/service/pricing_service_test.go:238:8: QF1011: could omit type int64 from declaration; it will be inferred from the right-hand side (staticcheck)
+	var _ int64 = result.SuggestedPrice
+	      ^
+modules/pdv_ui/pkg/pricing/api.go:119:6: func calculateCooperativeFund is unused (unused)
+func calculateCooperativeFund(fairPrice int64) int64 {
+     ^
+15 issues:
+* errcheck: 6
+* funlen: 1
+* gocyclo: 1
+* staticcheck: 6
+* unused: 1
+
+===== reporting =====
+0 issues.
+
+===== supply =====
+modules/supply/internal/repository/sqlite_supply.go:87:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/supply/internal/repository/sqlite_supply.go:228:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/supply/internal/repository/sqlite_supply.go:311:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/supply/internal/repository/sqlite_supply.go:342:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/supply/internal/repository/sqlite_supply.go:396:19: Error return value of `tx.Rollback` is not checked (errcheck)
+	defer tx.Rollback()
+	                 ^
+modules/supply/internal/repository/sqlite_supply.go:480:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/supply/internal/repository/sqlite_supply.go:505:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/supply/internal/repository/sqlite_supply.go:533:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/supply/internal/service/purchase_service.go:72:21: Error return value of `s.repo.RollbackTx` is not checked (errcheck)
+			s.repo.RollbackTx(tx)
+			                 ^
+modules/supply/internal/repository/sqlite_supply.go:72:34: Function 'runMigrations' is too long (91 > 80) (funlen)
+func (r *SQLiteSupplyRepository) runMigrations(db *sql.DB) error {
+                                 ^
+modules/supply/internal/repository/sqlite_supply.go:576:6: func serializeItems is unused (unused)
+func serializeItems(items []domain.PurchaseItem) (string, error) {
+     ^
+modules/supply/internal/repository/sqlite_supply.go:584:6: func deserializeItems is unused (unused)
+func deserializeItems(data string) ([]domain.PurchaseItem, error) {
+     ^
+12 issues:
+* errcheck: 9
+* funlen: 1
+* unused: 2
+
+===== sync_engine =====
+modules/sync_engine/internal/tracker/sqlite_delta.go:110:23: Error return value of `entryRows.Close` is not checked (errcheck)
+	defer entryRows.Close()
+	                     ^
+modules/sync_engine/internal/tracker/sqlite_delta.go:133:22: Error return value of `workRows.Close` is not checked (errcheck)
+	defer workRows.Close()
+	                    ^
+modules/sync_engine/internal/tracker/sqlite_delta.go:156:26: Error return value of `decisionRows.Close` is not checked (errcheck)
+	defer decisionRows.Close()
+	                        ^
+modules/sync_engine/sprint04_test.go:18:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/sync_engine/sprint04_test.go:21:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/sync_engine/sprint04_test.go:288:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/sync_engine/sprint04_test.go:291:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/sync_engine/sprint04_test.go:16:1: cyclomatic complexity 38 of func `TestSprint04_DoD` is high (> 15) (gocyclo)
+func TestSprint04_DoD(t *testing.T) {
+^
+8 issues:
+* errcheck: 7
+* gocyclo: 1
+
+===== ui_web =====
+modules/ui_web/e2e_all_handlers_test.go:15:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/e2e_otimizado_test.go:26:14: Error return value of `os.RemoveAll` is not checked (errcheck)
+	os.RemoveAll(dataDir)
+	            ^
+modules/ui_web/e2e_otimizado_test.go:27:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/e2e_otimizado_test.go:31:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/e2e_otimizado_test.go:59:10: Error return value of `w.Write` is not checked (errcheck)
+		w.Write([]byte(`{"status":"ok"}`))
+		       ^
+modules/ui_web/e2e_otimizado_test.go:74:15: Error return value of `pw.Stop` is not checked (errcheck)
+	defer pw.Stop()
+	             ^
+modules/ui_web/e2e_otimizado_test.go:84:21: Error return value of `browser.Close` is not checked (errcheck)
+	defer browser.Close()
+	                   ^
+modules/ui_web/e2e_otimizado_test.go:93:21: Error return value of `context.Close` is not checked (errcheck)
+	defer context.Close()
+	                   ^
+modules/ui_web/e2e_otimizado_test.go:100:18: Error return value of `page.Close` is not checked (errcheck)
+	defer page.Close()
+	                ^
+modules/ui_web/e2e_otimizado_test.go:122:23: Error return value of `page.WaitForSelector` is not checked (errcheck)
+		page.WaitForSelector("text=PDV", playwright.PageWaitForSelectorOptions{Timeout: playwright.Float(2000)})
+		                    ^
+modules/ui_web/e2e_otimizado_test.go:123:23: Error return value of `page.WaitForSelector` is not checked (errcheck)
+		page.WaitForSelector("text=Caixa", playwright.PageWaitForSelectorOptions{Timeout: playwright.Float(2000)})
+		                    ^
+modules/ui_web/e2e_otimizado_test.go:139:23: Error return value of `page.WaitForSelector` is not checked (errcheck)
+		page.WaitForSelector("#product", playwright.PageWaitForSelectorOptions{Timeout: playwright.Float(3000)})
+		                    ^
+modules/ui_web/e2e_otimizado_test.go:140:23: Error return value of `page.WaitForSelector` is not checked (errcheck)
+		page.WaitForSelector("#quantity", playwright.PageWaitForSelectorOptions{Timeout: playwright.Float(3000)})
+		                    ^
+modules/ui_web/e2e_otimizado_test.go:141:23: Error return value of `page.WaitForSelector` is not checked (errcheck)
+		page.WaitForSelector("text=REGISTRAR VENDA", playwright.PageWaitForSelectorOptions{Timeout: playwright.Float(3000)})
+		                    ^
+modules/ui_web/e2e_otimizado_test.go:172:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/e2e_otimizado_test.go:200:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/e2e_otimizado_test.go:237:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/e2e_otimizado_test.go:266:14: Error return value of `os.RemoveAll` is not checked (errcheck)
+	os.RemoveAll(dataDir)
+	            ^
+modules/ui_web/e2e_otimizado_test.go:267:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/e2e_otimizado_test.go:270:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/e2e_otimizado_test.go:288:15: Error return value of `pw.Stop` is not checked (errcheck)
+	defer pw.Stop()
+	             ^
+modules/ui_web/e2e_otimizado_test.go:297:21: Error return value of `browser.Close` is not checked (errcheck)
+	defer browser.Close()
+	                   ^
+modules/ui_web/e2e_otimizado_test.go:303:18: Error return value of `page.Close` is not checked (errcheck)
+	defer page.Close()
+	                ^
+modules/ui_web/e2e_otimizado_test.go:339:14: Error return value of `os.RemoveAll` is not checked (errcheck)
+	os.RemoveAll(dataDir)
+	            ^
+modules/ui_web/e2e_otimizado_test.go:340:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/e2e_otimizado_test.go:343:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/e2e_otimizado_test.go:374:19: Error return value of `resp.Body.Close` is not checked (errcheck)
+			resp.Body.Close()
+			               ^
+modules/ui_web/e2e_otimizado_test.go:389:19: Error return value of `resp.Body.Close` is not checked (errcheck)
+			resp.Body.Close()
+			               ^
+modules/ui_web/e2e_otimizado_test.go:456:18: Error return value of `resp.Body.Close` is not checked (errcheck)
+		resp.Body.Close()
+		               ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:26:14: Error return value of `os.RemoveAll` is not checked (errcheck)
+	os.RemoveAll(dataDir)
+	            ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:27:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:31:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:67:10: Error return value of `w.Write` is not checked (errcheck)
+		w.Write([]byte(`{"status":"ok"}`))
+		       ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:88:15: Error return value of `pw.Stop` is not checked (errcheck)
+	defer pw.Stop()
+	             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:97:21: Error return value of `browser.Close` is not checked (errcheck)
+	defer browser.Close()
+	                   ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:104:21: Error return value of `context.Close` is not checked (errcheck)
+	defer context.Close()
+	                   ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:222:16: Error return value of `page.Evaluate` is not checked (errcheck)
+		page.Evaluate(fmt.Sprintf(`
+		             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:243:16: Error return value of `page.Evaluate` is not checked (errcheck)
+		page.Evaluate(fmt.Sprintf(`
+		             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:366:16: Error return value of `page.Evaluate` is not checked (errcheck)
+		page.Evaluate(fmt.Sprintf(`
+		             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:602:14: Error return value of `os.RemoveAll` is not checked (errcheck)
+	os.RemoveAll(dataDir)
+	            ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:603:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:607:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:639:15: Error return value of `pw.Stop` is not checked (errcheck)
+	defer pw.Stop()
+	             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:648:21: Error return value of `browser.Close` is not checked (errcheck)
+	defer browser.Close()
+	                   ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:655:21: Error return value of `context.Close` is not checked (errcheck)
+	defer context.Close()
+	                   ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:834:14: Error return value of `os.RemoveAll` is not checked (errcheck)
+	os.RemoveAll(dataDir)
+	            ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:835:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:839:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:865:15: Error return value of `pw.Stop` is not checked (errcheck)
+	defer pw.Stop()
+	             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:874:21: Error return value of `browser.Close` is not checked (errcheck)
+	defer browser.Close()
+	                   ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:881:21: Error return value of `context.Close` is not checked (errcheck)
+	defer context.Close()
+	                   ^
+modules/ui_web/e2e_rf12_accountant_link_test.go:25:14: Error return value of `os.RemoveAll` is not checked (errcheck)
+	os.RemoveAll(dataDir)
+	            ^
+modules/ui_web/e2e_rf12_accountant_link_test.go:26:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/e2e_rf12_accountant_link_test.go:30:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/e2e_rf12_accountant_link_test.go:87:15: Error return value of `pw.Stop` is not checked (errcheck)
+	defer pw.Stop()
+	             ^
+modules/ui_web/e2e_rf12_accountant_link_test.go:95:21: Error return value of `browser.Close` is not checked (errcheck)
+	defer browser.Close()
+	                   ^
+modules/ui_web/e2e_rf12_accountant_link_test.go:101:21: Error return value of `context.Close` is not checked (errcheck)
+	defer context.Close()
+	                   ^
+modules/ui_web/e2e_rf12_accountant_link_test.go:232:14: Error return value of `os.RemoveAll` is not checked (errcheck)
+	os.RemoveAll(dataDir)
+	            ^
+modules/ui_web/e2e_rf12_accountant_link_test.go:233:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/e2e_rf12_accountant_link_test.go:237:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/e2e_simplificado_test.go:24:14: Error return value of `os.RemoveAll` is not checked (errcheck)
+	os.RemoveAll(dataDir)
+	            ^
+modules/ui_web/e2e_simplificado_test.go:25:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/e2e_simplificado_test.go:29:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/e2e_simplificado_test.go:54:10: Error return value of `w.Write` is not checked (errcheck)
+		w.Write([]byte(`{"status":"ok"}`))
+		       ^
+modules/ui_web/e2e_simplificado_test.go:69:15: Error return value of `pw.Stop` is not checked (errcheck)
+	defer pw.Stop()
+	             ^
+modules/ui_web/e2e_simplificado_test.go:78:21: Error return value of `browser.Close` is not checked (errcheck)
+	defer browser.Close()
+	                   ^
+modules/ui_web/e2e_simplificado_test.go:84:21: Error return value of `context.Close` is not checked (errcheck)
+	defer context.Close()
+	                   ^
+modules/ui_web/e2e_simplificado_test.go:189:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/e2e_simplificado_test.go:275:12: Error return value of `page.Close` is not checked (errcheck)
+	page.Close()
+	          ^
+modules/ui_web/e2e_supply_test.go:16:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/integration_test.go:19:15: Error return value of `os.RemoveAll` is not checked (errcheck)
+		os.RemoveAll(dataDir)
+		            ^
+modules/ui_web/integration_test.go:23:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/integration_test.go:131:15: Error return value of `os.RemoveAll` is not checked (errcheck)
+		os.RemoveAll(dataDir)
+		            ^
+modules/ui_web/integration_test.go:135:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/accountant_handler.go:289:9: Error return value of `w.Write` is not checked (errcheck)
+	w.Write(data)
+	       ^
+modules/ui_web/internal/handler/accountant_handler_test.go:13:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/internal/handler/accountant_handler_test.go:49:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/internal/handler/accountant_handler_test.go:74:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/internal/handler/accountant_handler_test.go:115:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/internal/handler/accountant_handler_test.go:138:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/internal/handler/accountant_handler_test.go:157:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/internal/handler/accountant_handler_test.go:176:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/internal/handler/auth_handler.go:248:29: Error return value of `(*encoding/json.Encoder).Encode` is not checked (errcheck)
+			json.NewEncoder(w).Encode(map[string]interface{}{
+			                         ^
+modules/ui_web/internal/handler/auth_handler.go:276:28: Error return value of `(*encoding/json.Encoder).Encode` is not checked (errcheck)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+		                         ^
+modules/ui_web/internal/handler/auth_handler.go:289:28: Error return value of `(*encoding/json.Encoder).Encode` is not checked (errcheck)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+		                         ^
+modules/ui_web/internal/handler/auth_handler.go:304:29: Error return value of `(*encoding/json.Encoder).Encode` is not checked (errcheck)
+			json.NewEncoder(w).Encode(map[string]interface{}{
+			                         ^
+modules/ui_web/internal/handler/auth_handler.go:338:27: Error return value of `(*encoding/json.Encoder).Encode` is not checked (errcheck)
+	json.NewEncoder(w).Encode(map[string]interface{}{
+	                         ^
+modules/ui_web/internal/handler/auth_handler.go:448:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `{"valid": true, "entity_id": "%s"}`, entityID)
+		           ^
+modules/ui_web/internal/handler/auth_handler.go:450:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `{"valid": false}`)
+		           ^
+modules/ui_web/internal/handler/auth_handler.go:502:16: Error return value of `fmt.Fprintf` is not checked (errcheck)
+				fmt.Fprintf(w, `{"error": "Sessão expirada", "redirect": "/login"}`)
+				           ^
+modules/ui_web/internal/handler/base_handler.go:177:9: Error return value of `w.Write` is not checked (errcheck)
+	w.Write([]byte(content))
+	       ^
+modules/ui_web/internal/handler/budget_handler.go:265:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, "<h1>Relatório de Orçamento</h1><p>Em desenvolvimento</p>")
+	           ^
+modules/ui_web/internal/handler/budget_handler.go:308:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `<div class="bg-red-100 text-red-700 p-3 rounded">Erro: %v</div>`, err)
+		           ^
+modules/ui_web/internal/handler/budget_handler.go:314:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `<div class="bg-yellow-100 text-yellow-700 p-3 rounded">%s</div>`, resp.Error)
+		           ^
+modules/ui_web/internal/handler/budget_handler.go:319:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `<div class="bg-green-100 text-green-700 p-3 rounded">
+	           ^
+modules/ui_web/internal/handler/budget_handler.go:327:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, "<p>Delete plan - em desenvolvimento</p>")
+	           ^
+modules/ui_web/internal/handler/budget_handler.go:332:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `{"categories": ["INSUMOS","ENERGIA","EQUIPAMENTOS","TRANSPORTE","MANUTENCAO","SERVICOS","OUTROS"]}`)
+	           ^
+modules/ui_web/internal/handler/budget_handler.go:337:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `{"periods": ["%s"]}`, time.Now().Format("2006-01"))
+	           ^
+modules/ui_web/internal/handler/cash_handler.go:118:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `
+	           ^
+modules/ui_web/internal/handler/cash_handler.go:139:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `<span class="text-2xl font-bold text-green-600">R$ %.2f</span>`, float64(balance.Balance)/100)
+	           ^
+modules/ui_web/internal/handler/cash_handler.go:158:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `{"balance": %d, "credit": %d, "debit": %d}`, flow.Balance, flow.TotalCredit, flow.TotalDebit)
+	           ^
+modules/ui_web/internal/handler/cash_handler.go:192:16: Error return value of `db.Close` is not checked (errcheck)
+	defer db.Close()
+	              ^
+modules/ui_web/internal/handler/cash_handler.go:241:18: Error return value of `rows.Close` is not checked (errcheck)
+	defer rows.Close()
+	                ^
+modules/ui_web/internal/handler/cash_handler_test.go:14:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/internal/handler/cash_handler_test.go:38:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/internal/handler/das_mei_handler.go:58:30: Error return value of `h.dasService.UpdateDASStatus` is not checked (errcheck)
+	h.dasService.UpdateDASStatus(ctx, entityID)
+	                            ^
+modules/ui_web/internal/handler/das_mei_handler.go:152:14: Error return value of `tmpl.Execute` is not checked (errcheck)
+	tmpl.Execute(w, data)
+	            ^
+modules/ui_web/internal/handler/das_mei_handler.go:191:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `
+		           ^
+modules/ui_web/internal/handler/das_mei_handler.go:201:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `
+	           ^
+modules/ui_web/internal/handler/das_mei_handler.go:240:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `
+		           ^
+modules/ui_web/internal/handler/das_mei_handler.go:250:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `
+	           ^
+modules/ui_web/internal/handler/das_mei_handler.go:271:13: Error return value of `fmt.Fprint` is not checked (errcheck)
+		fmt.Fprint(w, `<span class="text-gray-500">Nenhum alerta</span>`)
+		          ^
+modules/ui_web/internal/handler/das_mei_handler.go:287:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `
+		           ^
+modules/ui_web/internal/handler/das_mei_handler.go:410:14: Error return value of `tmpl.Execute` is not checked (errcheck)
+	tmpl.Execute(w, data)
+	            ^
+modules/ui_web/internal/handler/dashboard.go:255:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `
+		           ^
+modules/ui_web/internal/handler/dashboard.go:268:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `
+	           ^
+modules/ui_web/internal/handler/eligibility_handler.go:133:14: Error return value of `tmpl.Execute` is not checked (errcheck)
+	tmpl.Execute(w, data)
+	            ^
+modules/ui_web/internal/handler/eligibility_handler.go:188:13: Error return value of `fmt.Sscanf` is not checked (errcheck)
+		fmt.Sscanf(val, "%d", &v)
+		          ^
+modules/ui_web/internal/handler/eligibility_handler.go:204:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `
+		           ^
+modules/ui_web/internal/handler/eligibility_handler.go:217:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `
+	           ^
+modules/ui_web/internal/handler/eligibility_handler.go:241:27: Error return value of `(*encoding/json.Encoder).Encode` is not checked (errcheck)
+	json.NewEncoder(w).Encode(map[string]interface{}{
+	                         ^
+modules/ui_web/internal/handler/eligibility_handler.go:263:27: Error return value of `(*encoding/json.Encoder).Encode` is not checked (errcheck)
+	json.NewEncoder(w).Encode(profile)
+	                         ^
+modules/ui_web/internal/handler/eligibility_handler.go:404:14: Error return value of `tmpl.Execute` is not checked (errcheck)
+	tmpl.Execute(w, data)
+	            ^
+modules/ui_web/internal/handler/help_handler.go:68:14: Error return value of `tmpl.Execute` is not checked (errcheck)
+	tmpl.Execute(w, data)
+	            ^
+modules/ui_web/internal/handler/help_handler.go:100:14: Error return value of `tmpl.Execute` is not checked (errcheck)
+	tmpl.Execute(w, data)
+	            ^
+modules/ui_web/internal/handler/help_handler.go:141:14: Error return value of `tmpl.Execute` is not checked (errcheck)
+	tmpl.Execute(w, data)
+	            ^
+modules/ui_web/internal/handler/help_handler.go:196:14: Error return value of `tmpl.Execute` is not checked (errcheck)
+	tmpl.Execute(w, data)
+	            ^
+modules/ui_web/internal/handler/help_handler.go:267:14: Error return value of `tmpl.Execute` is not checked (errcheck)
+	tmpl.Execute(w, data)
+	            ^
+modules/ui_web/internal/handler/legal_handler.go:269:12: Error return value of `fmt.Fprint` is not checked (errcheck)
+	fmt.Fprint(w, formattedContent)
+	          ^
+modules/ui_web/internal/handler/legal_handler.go:321:9: Error return value of `w.Write` is not checked (errcheck)
+	w.Write([]byte(content))
+	       ^
+modules/ui_web/internal/handler/legal_handler.go:392:9: Error return value of `w.Write` is not checked (errcheck)
+	w.Write([]byte(html))
+	       ^
+modules/ui_web/internal/handler/legal_handler.go:404:12: Error return value of `fmt.Fprint` is not checked (errcheck)
+	fmt.Fprint(w, errorHTML)
+	          ^
+modules/ui_web/internal/handler/legal_handler.go:428:12: Error return value of `fmt.Fprint` is not checked (errcheck)
+	fmt.Fprint(w, messageHTML)
+	          ^
+modules/ui_web/internal/handler/legal_handler.go:477:9: Error return value of `w.Write` is not checked (errcheck)
+	w.Write([]byte(html))
+	       ^
+modules/ui_web/internal/handler/member_handler.go:409:12: Error return value of `fmt.Fprint` is not checked (errcheck)
+	fmt.Fprint(w, html)
+	          ^
+modules/ui_web/internal/handler/member_handler.go:460:12: Error return value of `fmt.Fprint` is not checked (errcheck)
+	fmt.Fprint(w, html)
+	          ^
+modules/ui_web/internal/handler/member_handler.go:543:12: Error return value of `fmt.Fprint` is not checked (errcheck)
+	fmt.Fprint(w, html)
+	          ^
+modules/ui_web/internal/handler/member_handler.go:557:12: Error return value of `fmt.Fprint` is not checked (errcheck)
+	fmt.Fprint(w, html)
+	          ^
+modules/ui_web/internal/handler/member_handler.go:571:12: Error return value of `fmt.Fprint` is not checked (errcheck)
+	fmt.Fprint(w, html)
+	          ^
+modules/ui_web/internal/handler/member_handler_test.go:15:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/member_handler_test.go:33:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/member_handler_test.go:54:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/member_handler_test.go:73:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/member_handler_test.go:110:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/member_handler_test.go:140:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/member_handler_test.go:170:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/member_handler_test.go:199:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/member_handler_test.go:223:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/member_handler_test.go:255:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/member_handler_test.go:275:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/pdv_handler.go:260:17: Error return value of `fmt.Fprintf` is not checked (errcheck)
+					fmt.Fprintf(w, `
+					           ^
+modules/ui_web/internal/handler/pdv_handler.go:304:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `
+		           ^
+modules/ui_web/internal/handler/pdv_handler.go:315:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `
+		           ^
+modules/ui_web/internal/handler/pdv_handler.go:332:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `
+	           ^
+modules/ui_web/internal/handler/pdv_handler.go:353:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `<span class="text-2xl font-bold text-green-600">R$ %.2f</span>`, float64(balanceAmount)/100)
+		           ^
+modules/ui_web/internal/handler/pdv_handler.go:358:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `<span class="text-2xl font-bold text-green-600">R$ %.2f</span>`, float64(balance.Balance)/100)
+	           ^
+modules/ui_web/internal/handler/supply_handler.go:534:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `
+	           ^
+modules/ui_web/internal/handler/supply_handler.go:601:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `
+	           ^
+modules/ui_web/internal/handler/supply_handler.go:688:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `
+		           ^
+modules/ui_web/internal/handler/supply_handler.go:726:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `
+		           ^
+modules/ui_web/internal/handler/supply_handler.go:738:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `<div class="space-y-4">`)
+	           ^
+modules/ui_web/internal/handler/supply_handler.go:777:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `
+		           ^
+modules/ui_web/internal/handler/supply_handler.go:850:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `</div>`)
+	           ^
+modules/ui_web/internal/handler/supply_handler.go:967:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `<div id="stockItemsList" class="digna-card p-6">`)
+	           ^
+modules/ui_web/internal/handler/supply_handler.go:970:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `
+	           ^
+modules/ui_web/internal/handler/supply_handler.go:988:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `
+		           ^
+modules/ui_web/internal/handler/supply_handler.go:995:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `
+		           ^
+modules/ui_web/internal/handler/supply_handler.go:1017:15: Error return value of `fmt.Fprintf` is not checked (errcheck)
+			fmt.Fprintf(w, `
+			           ^
+modules/ui_web/internal/handler/supply_handler.go:1040:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, `</tbody></table></div>`)
+		           ^
+modules/ui_web/internal/handler/supply_handler.go:1044:13: Error return value of `fmt.Fprintf` is not checked (errcheck)
+	fmt.Fprintf(w, `</div>`)
+	           ^
+modules/ui_web/internal/handler/supply_handler_test.go:15:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/supply_handler_test.go:33:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/supply_handler_test.go:63:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/supply_handler_test.go:90:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/supply_handler_test.go:121:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/supply_handler_test.go:171:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/supply_handler_test.go:214:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/supply_handler_test.go:249:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/supply_handler_test.go:281:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/supply_handler_test.go:308:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/handler/supply_handler_test.go:388:19: Error return value of `lm.CloseAll` is not checked (errcheck)
+	defer lm.CloseAll()
+	                 ^
+modules/ui_web/internal/middleware/auth.go:56:13: Error return value of `w.Write` is not checked (errcheck)
+					w.Write([]byte(`{"error": "Sessão expirada", "redirect": "/login"}`))
+					       ^
+modules/ui_web/internal/middleware/auth.go:87:12: Error return value of `w.Write` is not checked (errcheck)
+				w.Write([]byte(`{"error": "Sessão expirada", "redirect": "/login"}`))
+				       ^
+modules/ui_web/main.go:44:24: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+		lifecycleMgr.CloseAll()
+		                     ^
+modules/ui_web/main.go:219:15: Error return value of `fmt.Fprintln` is not checked (errcheck)
+		fmt.Fprintln(w, `{"status":"ok","version":"v.0"}`)
+		            ^
+modules/ui_web/main.go:225:15: Error return value of `fmt.Fprintln` is not checked (errcheck)
+		fmt.Fprintln(w, `{"ready":true}`)
+		            ^
+modules/ui_web/sprint05_test.go:18:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/sprint05_test.go:21:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/sprint05_test.go:43:10: Error return value of `w.Write` is not checked (errcheck)
+		w.Write([]byte(`{"status":"ok"}`))
+		       ^
+modules/ui_web/sprint05_test.go:64:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/sprint05_test.go:85:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/sprint05_test.go:121:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/sprint05_test.go:140:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/sprint05_test.go:174:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/sprint05_test.go:193:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/sprint05_test.go:226:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/sprint05_test.go:245:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/sprint05_test.go:270:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/system_integration_test.go:20:14: Error return value of `os.RemoveAll` is not checked (errcheck)
+	os.RemoveAll(dataDir)
+	            ^
+modules/ui_web/system_integration_test.go:21:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/system_integration_test.go:25:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/system_integration_test.go:98:25: Error return value of `resp.Body.Close` is not checked (errcheck)
+			defer resp.Body.Close()
+			                     ^
+modules/ui_web/system_integration_test.go:154:14: Error return value of `os.RemoveAll` is not checked (errcheck)
+	os.RemoveAll(dataDir)
+	            ^
+modules/ui_web/system_integration_test.go:155:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/system_integration_test.go:158:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/system_integration_test.go:191:25: Error return value of `resp.Body.Close` is not checked (errcheck)
+			defer resp.Body.Close()
+			                     ^
+modules/ui_web/test_estoque_integracao.go:23:14: Error return value of `os.RemoveAll` is not checked (errcheck)
+	os.RemoveAll(dataDir)
+	            ^
+modules/ui_web/test_estoque_integracao.go:24:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/test_estoque_integracao.go:27:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/test_estoque_integracao.go:60:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_estoque_integracao.go:99:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_estoque_integracao.go:138:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_estoque_integracao.go:199:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_estoque_integracao.go:250:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_estoque_integracao.go:303:14: Error return value of `os.RemoveAll` is not checked (errcheck)
+	os.RemoveAll(dataDir)
+	            ^
+modules/ui_web/test_estoque_integracao.go:304:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/test_estoque_integracao.go:307:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/test_estoque_integracao.go:353:18: Error return value of `resp.Body.Close` is not checked (errcheck)
+		resp.Body.Close()
+		               ^
+modules/ui_web/test_fluxo_completo_test.go:32:12: Error return value of `os.Rename` is not checked (errcheck)
+		os.Rename(dataDir, backupPath)
+		         ^
+modules/ui_web/test_fluxo_completo_test.go:33:18: Error return value of `os.Rename` is not checked (errcheck)
+		defer os.Rename(backupPath, dataDir)
+		               ^
+modules/ui_web/test_fluxo_completo_test.go:35:21: Error return value of `os.RemoveAll` is not checked (errcheck)
+		defer os.RemoveAll(dataDir)
+		                  ^
+modules/ui_web/test_fluxo_completo_test.go:39:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/test_fluxo_completo_test.go:94:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_fluxo_completo_test.go:141:27: Error return value of `supplierResp.Body.Close` is not checked (errcheck)
+			supplierResp.Body.Close()
+			                       ^
+modules/ui_web/test_fluxo_completo_test.go:164:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_fluxo_completo_test.go:207:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_fluxo_completo_test.go:243:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_fluxo_completo_test.go:302:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_fluxo_completo_test.go:350:14: Error return value of `os.RemoveAll` is not checked (errcheck)
+	os.RemoveAll(dataDir)
+	            ^
+modules/ui_web/test_fluxo_completo_test.go:351:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/test_fluxo_completo_test.go:354:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/test_fluxo_completo_test.go:389:25: Error return value of `resp.Body.Close` is not checked (errcheck)
+			defer resp.Body.Close()
+			                     ^
+modules/ui_web/test_fluxo_completo_test.go:434:25: Error return value of `resp.Body.Close` is not checked (errcheck)
+			defer resp.Body.Close()
+			                     ^
+modules/ui_web/test_integracao_unidades_test.go:20:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/test_integracao_unidades_test.go:23:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/test_integracao_unidades_test.go:77:20: Error return value of `resp.Body.Close` is not checked (errcheck)
+				resp.Body.Close()
+				               ^
+modules/ui_web/test_integracao_unidades_test.go:83:19: Error return value of `resp.Body.Close` is not checked (errcheck)
+			resp.Body.Close()
+			               ^
+modules/ui_web/test_integracao_unidades_test.go:108:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_integracao_unidades_test.go:170:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_integracao_unidades_test.go:267:26: Error return value of `resp.Body.Close` is not checked (errcheck)
+				defer resp.Body.Close()
+				                     ^
+modules/ui_web/test_unidades_estoque_test.go:20:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/test_unidades_estoque_test.go:23:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/test_unidades_estoque_test.go:61:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_unidades_estoque_test.go:107:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_unidades_estoque_test.go:144:18: Error return value of `resp.Body.Close` is not checked (errcheck)
+		resp.Body.Close()
+		               ^
+modules/ui_web/test_unidades_estoque_test.go:156:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_unidades_estoque_test.go:198:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_unidades_estoque_test.go:229:18: Error return value of `resp.Body.Close` is not checked (errcheck)
+		resp.Body.Close()
+		               ^
+modules/ui_web/test_unidades_estoque_test.go:241:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_unidades_estoque_test.go:267:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_unidades_estoque_test.go:300:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/test_unidades_estoque_test.go:303:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/test_unidades_estoque_test.go:325:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_unidades_estoque_test.go:360:18: Error return value of `resp.Body.Close` is not checked (errcheck)
+		resp.Body.Close()
+		               ^
+modules/ui_web/test_unidades_estoque_test.go:372:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_unidades_estoque_test.go:392:20: Error return value of `os.RemoveAll` is not checked (errcheck)
+	defer os.RemoveAll(dataDir)
+	                  ^
+modules/ui_web/test_unidades_estoque_test.go:395:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/test_unidades_estoque_test.go:428:18: Error return value of `resp.Body.Close` is not checked (errcheck)
+		resp.Body.Close()
+		               ^
+modules/ui_web/test_unidades_estoque_test.go:440:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_unidades_estoque_test.go:493:20: Error return value of `resp.Body.Close` is not checked (errcheck)
+				resp.Body.Close()
+				               ^
+modules/ui_web/test_unidades_estoque_test.go:505:26: Error return value of `resp.Body.Close` is not checked (errcheck)
+				defer resp.Body.Close()
+				                     ^
+modules/ui_web/test_utils.go:39:24: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+		lifecycleMgr.CloseAll()
+		                     ^
+modules/ui_web/test_utils.go:41:15: Error return value of `os.RemoveAll` is not checked (errcheck)
+		os.RemoveAll(dataDir)
+		            ^
+modules/ui_web/test_validacao_estoque_test.go:28:12: Error return value of `os.Rename` is not checked (errcheck)
+		os.Rename(dataDir, backupPath)
+		         ^
+modules/ui_web/test_validacao_estoque_test.go:31:16: Error return value of `os.RemoveAll` is not checked (errcheck)
+			os.RemoveAll(dataDir)
+			            ^
+modules/ui_web/test_validacao_estoque_test.go:33:14: Error return value of `os.Rename` is not checked (errcheck)
+				os.Rename(backupPath, dataDir)
+				         ^
+modules/ui_web/test_validacao_estoque_test.go:37:21: Error return value of `os.RemoveAll` is not checked (errcheck)
+		defer os.RemoveAll(dataDir)
+		                  ^
+modules/ui_web/test_validacao_estoque_test.go:41:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/test_validacao_estoque_test.go:92:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_validacao_estoque_test.go:133:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_validacao_estoque_test.go:178:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+modules/ui_web/test_validacao_estoque_test.go:248:29: Error return value of `lifecycleMgr.CloseAll` is not checked (errcheck)
+	defer lifecycleMgr.CloseAll()
+	                           ^
+modules/ui_web/integration_test.go:14:6: Function 'TestPricingCalculatorIntegration' is too long (100 > 80) (funlen)
+func TestPricingCalculatorIntegration(t *testing.T) {
+     ^
+modules/ui_web/internal/handler/auth_handler.go:65:6: Function 'NewAuthHandler' is too long (91 > 80) (funlen)
+func NewAuthHandler(lm lifecycle.LifecycleManager) (*AuthHandler, error) {
+     ^
+modules/ui_web/internal/handler/auth_handler.go:212:23: Function 'HandleLogin' is too long (116 > 80) (funlen)
+func (h *AuthHandler) HandleLogin(w http.ResponseWriter, r *http.Request) {
+                      ^
+modules/ui_web/internal/handler/budget_handler.go:23:6: Function 'NewBudgetHandler' is too long (166 > 80) (funlen)
+func NewBudgetHandler(lm lifecycle.LifecycleManager) (*BudgetHandler, error) {
+     ^
+modules/ui_web/internal/handler/das_mei_handler.go:42:25: Function 'handleDASMEIPage' is too long (97 > 80) (funlen)
+func (h *DASMEIHandler) handleDASMEIPage(w http.ResponseWriter, r *http.Request) {
+                        ^
+modules/ui_web/internal/handler/das_mei_handler.go:296:25: Function 'renderInlineTemplate' is too long (114 > 80) (funlen)
+func (h *DASMEIHandler) renderInlineTemplate(w http.ResponseWriter, data map[string]interface{}) {
+                        ^
+modules/ui_web/internal/handler/eligibility_handler.go:42:30: Function 'handleEligibilityPage' is too long (85 > 80) (funlen)
+func (h *EligibilityHandler) handleEligibilityPage(w http.ResponseWriter, r *http.Request) {
+                             ^
+modules/ui_web/internal/handler/eligibility_handler.go:267:30: Function 'renderInlineTemplate' is too long (137 > 80) (funlen)
+func (h *EligibilityHandler) renderInlineTemplate(w http.ResponseWriter, data map[string]interface{}) {
+                             ^
+modules/ui_web/internal/handler/legal_handler.go:481:24: Function 'generateMockDossier' is too long (100 > 80) (funlen)
+func (h *LegalHandler) generateMockDossier(entityID, entityName, status string) (string, string, error) {
+                       ^
+modules/ui_web/internal/handler/pdv_handler.go:25:6: Function 'NewPDVHandler' is too long (97 > 80) (funlen)
+func NewPDVHandler(lm lifecycle.LifecycleManager) (*PDVHandler, error) {
+     ^
+modules/ui_web/internal/handler/supply_handler.go:455:25: Function 'RegisterPurchase' is too long (86 > 80) (funlen)
+func (h *SupplyHandler) RegisterPurchase(w http.ResponseWriter, r *http.Request) {
+                        ^
+modules/ui_web/main.go:101:6: Function 'createServer' is too long (129 > 80) (funlen)
+func createServer(lifecycleMgr lifecycle.LifecycleManager, logger *slog.Logger, cfg *config.Config) (*http.Server, error) {
+     ^
+modules/ui_web/system_integration_test.go:15:6: Function 'TestSystem_HandlerRoutes' is too long (84 > 80) (funlen)
+func TestSystem_HandlerRoutes(t *testing.T) {
+     ^
+modules/ui_web/test_estoque_integracao.go:294:6: Function 'TestPerformance_Vendas' is too long (82 > 80) (funlen)
+func TestPerformance_Vendas(t *testing.T) {
+     ^
+modules/ui_web/test_fluxo_completo_test.go:345:6: Function 'TestInterface_Supply' is too long (112 > 80) (funlen)
+func TestInterface_Supply(t *testing.T) {
+     ^
+modules/ui_web/test_unidades_estoque_test.go:298:6: Function 'TestAtualizacaoAutomaticaLista_E2E' is too long (85 > 80) (funlen)
+func TestAtualizacaoAutomaticaLista_E2E(t *testing.T) {
+     ^
+modules/ui_web/e2e_all_handlers_test.go:12:1: cyclomatic complexity 20 of func `TestAllHandlers_E2E` is high (> 15) (gocyclo)
+func TestAllHandlers_E2E(t *testing.T) {
+^
+modules/ui_web/e2e_otimizado_test.go:20:1: cyclomatic complexity 23 of func `TestE2E_Otimizado` is high (> 15) (gocyclo)
+func TestE2E_Otimizado(t *testing.T) {
+^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:20:1: cyclomatic complexity 72 of func `TestE2E_PDV_Estoque_Caixa_FluxoCompleto` is high (> 15) (gocyclo)
+func TestE2E_PDV_Estoque_Caixa_FluxoCompleto(t *testing.T) {
+^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:596:1: cyclomatic complexity 27 of func `TestE2E_Supply_Purchase_Flow` is high (> 15) (gocyclo)
+func TestE2E_Supply_Purchase_Flow(t *testing.T) {
+^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:828:1: cyclomatic complexity 23 of func `TestE2E_PDV_RegisterSale_Button` is high (> 15) (gocyclo)
+func TestE2E_PDV_RegisterSale_Button(t *testing.T) {
+^
+modules/ui_web/e2e_rf12_accountant_link_test.go:20:1: cyclomatic complexity 29 of func `TestE2E_RF12_AccountantLink` is high (> 15) (gocyclo)
+func TestE2E_RF12_AccountantLink(t *testing.T) {
+^
+modules/ui_web/e2e_rf12_accountant_link_test.go:227:1: cyclomatic complexity 16 of func `TestRF12_Integration` is high (> 15) (gocyclo)
+func TestRF12_Integration(t *testing.T) {
+^
+modules/ui_web/e2e_simplificado_test.go:19:1: cyclomatic complexity 31 of func `TestE2E_Simplificado` is high (> 15) (gocyclo)
+func TestE2E_Simplificado(t *testing.T) {
+^
+modules/ui_web/internal/handler/accountant_handler.go:66:1: cyclomatic complexity 20 of func `(*AccountantHandler).Dashboard` is high (> 15) (gocyclo)
+func (h *AccountantHandler) Dashboard(w http.ResponseWriter, r *http.Request) {
+^
+modules/ui_web/internal/handler/base_handler.go:19:1: cyclomatic complexity 27 of func `NewBaseHandler` is high (> 15) (gocyclo)
+func NewBaseHandler(lm lifecycle.LifecycleManager, devMode bool) *BaseHandler {
+^
+modules/ui_web/internal/handler/cash_handler.go:186:1: cyclomatic complexity 18 of func `(*CashHandler).getEntriesFromDatabase` is high (> 15) (gocyclo)
+func (h *CashHandler) getEntriesFromDatabase(entityID string, limit int) []CashEntry {
+^
+modules/ui_web/internal/handler/eligibility_handler.go:137:1: cyclomatic complexity 18 of func `(*EligibilityHandler).handleSaveProfile` is high (> 15) (gocyclo)
+func (h *EligibilityHandler) handleSaveProfile(w http.ResponseWriter, r *http.Request) {
+^
+modules/ui_web/internal/handler/legal_handler.go:85:1: cyclomatic complexity 17 of func `(*LegalHandler).DossierPage` is high (> 15) (gocyclo)
+func (h *LegalHandler) DossierPage(w http.ResponseWriter, r *http.Request) {
+^
+modules/ui_web/internal/handler/member_handler.go:139:1: cyclomatic complexity 17 of func `(*MemberHandler).MembersPage` is high (> 15) (gocyclo)
+func (h *MemberHandler) MembersPage(w http.ResponseWriter, r *http.Request) {
+^
+modules/ui_web/internal/handler/member_handler.go:282:1: cyclomatic complexity 18 of func `(*MemberHandler).CreateMember` is high (> 15) (gocyclo)
+func (h *MemberHandler) CreateMember(w http.ResponseWriter, r *http.Request) {
+^
+modules/ui_web/internal/handler/pdv_handler.go:201:1: cyclomatic complexity 24 of func `(*PDVHandler).RecordSale` is high (> 15) (gocyclo)
+func (h *PDVHandler) RecordSale(w http.ResponseWriter, r *http.Request) {
+^
+modules/ui_web/internal/handler/supply_handler.go:15:1: cyclomatic complexity 17 of func `loadSupplyTemplate` is high (> 15) (gocyclo)
+func loadSupplyTemplate(templateName string) (*template.Template, error) {
+^
+modules/ui_web/internal/handler/supply_handler.go:96:1: cyclomatic complexity 22 of func `NewSupplyHandler` is high (> 15) (gocyclo)
+func NewSupplyHandler(lm lifecycle.LifecycleManager) (*SupplyHandler, error) {
+^
+modules/ui_web/internal/handler/supply_handler.go:707:1: cyclomatic complexity 22 of func `(*SupplyHandler).GetStockItemsAPI` is high (> 15) (gocyclo)
+func (h *SupplyHandler) GetStockItemsAPI(w http.ResponseWriter, r *http.Request) {
+^
+modules/ui_web/internal/handler/supply_handler.go:853:1: cyclomatic complexity 19 of func `(*SupplyHandler).RegisterStockItem` is high (> 15) (gocyclo)
+func (h *SupplyHandler) RegisterStockItem(w http.ResponseWriter, r *http.Request) {
+^
+modules/ui_web/sprint05_test.go:16:1: cyclomatic complexity 36 of func `TestSprint05_DoD` is high (> 15) (gocyclo)
+func TestSprint05_DoD(t *testing.T) {
+^
+modules/ui_web/test_estoque_integracao.go:18:1: cyclomatic complexity 28 of func `TestIntegracao_Estoque_PDV_Caixa` is high (> 15) (gocyclo)
+func TestIntegracao_Estoque_PDV_Caixa(t *testing.T) {
+^
+modules/ui_web/test_fluxo_completo_test.go:23:1: cyclomatic complexity 27 of func `TestFluxoCompleto_Estoque_PDV_Caixa` is high (> 15) (gocyclo)
+func TestFluxoCompleto_Estoque_PDV_Caixa(t *testing.T) {
+^
+modules/ui_web/test_integracao_unidades_test.go:17:1: cyclomatic complexity 33 of func `TestIntegracaoUnidadesEstoque_FluxoCompleto` is high (> 15) (gocyclo)
+func TestIntegracaoUnidadesEstoque_FluxoCompleto(t *testing.T) {
+^
+modules/ui_web/test_unidades_estoque_test.go:17:1: cyclomatic complexity 42 of func `TestUnidadesEstoque_E2E` is high (> 15) (gocyclo)
+func TestUnidadesEstoque_E2E(t *testing.T) {
+^
+modules/ui_web/test_unidades_estoque_test.go:390:1: cyclomatic complexity 22 of func `TestCalculoCustoUnitario_E2E` is high (> 15) (gocyclo)
+func TestCalculoCustoUnitario_E2E(t *testing.T) {
+^
+modules/ui_web/test_validacao_estoque_test.go:19:1: cyclomatic complexity 17 of func `TestValidacaoEstoque` is high (> 15) (gocyclo)
+func TestValidacaoEstoque(t *testing.T) {
+^
+modules/ui_web/e2e_otimizado_test.go:144:17: SA1019: page.QuerySelectorAll is deprecated: Use locator-based [Page.Locator] instead. Read more about [locators]. (staticcheck)
+		options, _ := page.QuerySelectorAll("#product option")
+		              ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:159:16: SA1019: page.WaitForSelector is deprecated: Use web assertions that assert visibility or a locator-based [Locator.WaitFor] instead. Read more about [locators]. (staticcheck)
+		if _, err := page.WaitForSelector("text=PDV"); err != nil {
+		             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:163:16: SA1019: page.WaitForSelector is deprecated: Use web assertions that assert visibility or a locator-based [Locator.WaitFor] instead. Read more about [locators]. (staticcheck)
+		if _, err := page.WaitForSelector("text=Caixa"); err != nil {
+		             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:173:13: SA1019: page.Click is deprecated: Use locator-based [Locator.Click] instead. Read more about [locators]. (staticcheck)
+		if err := page.Click("text=PDV"); err != nil {
+		          ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:178:16: SA1019: page.WaitForSelector is deprecated: Use web assertions that assert visibility or a locator-based [Locator.WaitFor] instead. Read more about [locators]. (staticcheck)
+		if _, err := page.WaitForSelector("text=REGISTRAR VENDA"); err != nil {
+		             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:183:25: SA1019: page.QuerySelector is deprecated: Use locator-based [Page.Locator] instead. Read more about [locators]. (staticcheck)
+		productSelect, err := page.QuerySelector("#product")
+		                      ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:188:19: SA1019: productSelect.QuerySelectorAll is deprecated: Use locator-based [Page.Locator] instead. Read more about [locators]. (staticcheck)
+		options, err := productSelect.QuerySelectorAll("option")
+		                ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:260:16: SA1019: page.WaitForSelector is deprecated: Use web assertions that assert visibility or a locator-based [Locator.WaitFor] instead. Read more about [locators]. (staticcheck)
+		if _, err := page.WaitForSelector("#product"); err != nil {
+		             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:268:26: SA1019: page.QuerySelectorAll is deprecated: Use locator-based [Page.Locator] instead. Read more about [locators]. (staticcheck)
+		productOptions, err := page.QuerySelectorAll("#product option")
+		                       ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:281:15: SA1019: option.TextContent is deprecated: Use locator-based [Locator.TextContent] instead. Read more about [locators]. (staticcheck)
+			text, _ := option.TextContent()
+			           ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:296:13: SA1019: selectedProduct.Click is deprecated: Use locator-based [Locator.Click] instead. Read more about [locators]. (staticcheck)
+		if err := selectedProduct.Click(); err != nil {
+		          ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:304:28: SA1019: page.InputValue is deprecated: Use locator-based [Locator.InputValue] instead. Read more about [locators]. (staticcheck)
+		unitPriceDisplay, err := page.InputValue("#unitPriceDisplay")
+		                         ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:313:13: SA1019: page.Fill is deprecated: Use locator-based [Locator.Fill] instead. Read more about [locators]. (staticcheck)
+		if err := page.Fill("#quantity", fmt.Sprintf("%d", quantity)); err != nil {
+		          ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:321:24: SA1019: page.InputValue is deprecated: Use locator-based [Locator.InputValue] instead. Read more about [locators]. (staticcheck)
+		displayValue, err := page.InputValue("#display")
+		                     ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:333:13: SA1019: page.Click is deprecated: Use locator-based [Locator.Click] instead. Read more about [locators]. (staticcheck)
+		if err := page.Click("text=REGISTRAR VENDA"); err != nil {
+		          ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:341:22: SA1019: page.QuerySelector is deprecated: Use locator-based [Page.Locator] instead. Read more about [locators]. (staticcheck)
+		saleResult, err := page.QuerySelector("#sale-result")
+		                   ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:346:22: SA1019: saleResult.InnerHTML is deprecated: Use locator-based [Locator.InnerHTML] instead. Read more about [locators]. (staticcheck)
+		resultHTML, err := saleResult.InnerHTML()
+		                   ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:382:16: SA1019: page.WaitForSelector is deprecated: Use web assertions that assert visibility or a locator-based [Locator.WaitFor] instead. Read more about [locators]. (staticcheck)
+		if _, err := page.WaitForSelector("text=Extrato Recente"); err != nil {
+		             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:387:26: SA1019: page.QuerySelector is deprecated: Use locator-based [Page.Locator] instead. Read more about [locators]. (staticcheck)
+		balanceElement, err := page.QuerySelector("text=R$")
+		                       ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:391:24: SA1019: balanceElement.TextContent is deprecated: Use locator-based [Locator.TextContent] instead. Read more about [locators]. (staticcheck)
+			balanceText, err := balanceElement.TextContent()
+			                    ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:433:16: SA1019: page.WaitForSelector is deprecated: Use web assertions that assert visibility or a locator-based [Locator.WaitFor] instead. Read more about [locators]. (staticcheck)
+		if _, err := page.WaitForSelector("#product"); err != nil {
+		             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:438:26: SA1019: page.QuerySelectorAll is deprecated: Use locator-based [Page.Locator] instead. Read more about [locators]. (staticcheck)
+		productOptions, err := page.QuerySelectorAll("#product option")
+		                       ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:447:15: SA1019: option.TextContent is deprecated: Use locator-based [Locator.TextContent] instead. Read more about [locators]. (staticcheck)
+			text, _ := option.TextContent()
+			           ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:462:13: SA1019: selectedProduct.Click is deprecated: Use locator-based [Locator.Click] instead. Read more about [locators]. (staticcheck)
+		if err := selectedProduct.Click(); err != nil {
+		          ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:470:13: SA1019: page.Fill is deprecated: Use locator-based [Locator.Fill] instead. Read more about [locators]. (staticcheck)
+		if err := page.Fill("#quantity", "10"); err != nil {
+		          ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:478:24: SA1019: page.InputValue is deprecated: Use locator-based [Locator.InputValue] instead. Read more about [locators]. (staticcheck)
+		displayValue, err := page.InputValue("#display")
+		                     ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:490:13: SA1019: page.Click is deprecated: Use locator-based [Locator.Click] instead. Read more about [locators]. (staticcheck)
+		if err := page.Click("text=REGISTRAR VENDA"); err != nil {
+		          ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:499:22: SA1019: page.QuerySelector is deprecated: Use locator-based [Page.Locator] instead. Read more about [locators]. (staticcheck)
+		saleResult, err := page.QuerySelector("#sale-result")
+		                   ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:510:21: SA1019: saleResult.InnerHTML is deprecated: Use locator-based [Locator.InnerHTML] instead. Read more about [locators]. (staticcheck)
+			resultHTML, _ := saleResult.InnerHTML()
+			                 ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:673:16: SA1019: page.WaitForSelector is deprecated: Use web assertions that assert visibility or a locator-based [Locator.WaitFor] instead. Read more about [locators]. (staticcheck)
+		if _, err := page.WaitForSelector("text=Nova Compra"); err != nil {
+		             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:678:19: SA1019: page.QuerySelectorAll is deprecated: Use locator-based [Page.Locator] instead. Read more about [locators]. (staticcheck)
+		selects, err := page.QuerySelectorAll("select")
+		                ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:690:25: SA1019: page.QuerySelector is deprecated: Use locator-based [Page.Locator] instead. Read more about [locators]. (staticcheck)
+		unitCostInput, err := page.QuerySelector("input[name='unit_cost']")
+		                      ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:695:21: SA1019: unitCostInput.GetAttribute is deprecated: Use locator-based [Locator.GetAttribute] instead. Read more about [locators]. (staticcheck)
+		inputType, err := unitCostInput.GetAttribute("type")
+		                  ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:707:21: SA1019: unitCostInput.GetAttribute is deprecated: Use locator-based [Locator.GetAttribute] instead. Read more about [locators]. (staticcheck)
+		placeholder, _ := unitCostInput.GetAttribute("placeholder")
+		                  ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:759:16: SA1019: page.WaitForSelector is deprecated: Use web assertions that assert visibility or a locator-based [Locator.WaitFor] instead. Read more about [locators]. (staticcheck)
+		if _, err := page.WaitForSelector("text=Gestão de Compras"); err != nil {
+		             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:803:16: SA1019: page.WaitForSelector is deprecated: Use web assertions that assert visibility or a locator-based [Locator.WaitFor] instead. Read more about [locators]. (staticcheck)
+		if _, err := page.WaitForSelector("text=Extrato Recente", playwright.PageWaitForSelectorOptions{
+		             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:899:16: SA1019: page.WaitForSelector is deprecated: Use web assertions that assert visibility or a locator-based [Locator.WaitFor] instead. Read more about [locators]. (staticcheck)
+		if _, err := page.WaitForSelector("text=PDV - Vendas"); err != nil {
+		             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:904:26: SA1019: page.QuerySelector is deprecated: Use locator-based [Page.Locator] instead. Read more about [locators]. (staticcheck)
+		registerButton, err := page.QuerySelector("text=REGISTRAR VENDA")
+		                       ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:910:22: SA1019: registerButton.IsDisabled is deprecated: Use locator-based [Locator.IsDisabled] instead. Read more about [locators]. (staticcheck)
+		isDisabled, err := registerButton.IsDisabled()
+		                   ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:922:16: SA1019: page.QuerySelector is deprecated: Use locator-based [Page.Locator] instead. Read more about [locators]. (staticcheck)
+		if _, err := page.QuerySelector("#sale-form"); err != nil {
+		             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:931:17: SA1019: page.QuerySelector is deprecated: Use locator-based [Page.Locator] instead. Read more about [locators]. (staticcheck)
+			if _, err := page.QuerySelector(fmt.Sprintf("#sale-form input[name='%s']", fieldName)); err != nil {
+			             ^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:979:16: SA1019: page.QuerySelector is deprecated: Use locator-based [Page.Locator] instead. Read more about [locators]. (staticcheck)
+		if _, err := page.QuerySelector("#sale-result"); err != nil {
+		             ^
+modules/ui_web/e2e_rf12_accountant_link_test.go:133:23: SA1019: page.IsVisible is deprecated: Use locator-based [Locator.IsVisible] instead. Read more about [locators]. (staticcheck)
+		formVisible, err := page.IsVisible("form[action='/accountant/links/create']")
+		                    ^
+modules/ui_web/e2e_rf12_accountant_link_test.go:157:11: SA1019: page.Click is deprecated: Use locator-based [Locator.Click] instead. Read more about [locators]. (staticcheck)
+			return page.Click("button[type='submit']")
+			       ^
+modules/ui_web/e2e_simplificado_test.go:112:16: SA1019: page.WaitForSelector is deprecated: Use web assertions that assert visibility or a locator-based [Locator.WaitFor] instead. Read more about [locators]. (staticcheck)
+		if _, err := page.WaitForSelector("text=PDV"); err != nil {
+		             ^
+modules/ui_web/e2e_simplificado_test.go:116:16: SA1019: page.WaitForSelector is deprecated: Use web assertions that assert visibility or a locator-based [Locator.WaitFor] instead. Read more about [locators]. (staticcheck)
+		if _, err := page.WaitForSelector("text=Caixa"); err != nil {
+		             ^
+modules/ui_web/e2e_simplificado_test.go:127:13: SA1019: page.Click is deprecated: Use locator-based [Locator.Click] instead. Read more about [locators]. (staticcheck)
+		if err := page.Click("a[href*='pdv'], text/PDV, text/Vendas"); err != nil {
+		          ^
+modules/ui_web/e2e_simplificado_test.go:136:16: SA1019: page.WaitForSelector is deprecated: Use web assertions that assert visibility or a locator-based [Locator.WaitFor] instead. Read more about [locators]. (staticcheck)
+		if _, err := page.WaitForSelector("text=REGISTRAR VENDA"); err != nil {
+		             ^
+modules/ui_web/e2e_simplificado_test.go:149:17: SA1019: page.WaitForSelector is deprecated: Use web assertions that assert visibility or a locator-based [Locator.WaitFor] instead. Read more about [locators]. (staticcheck)
+			if _, err := page.WaitForSelector(selector); err != nil {
+			             ^
+modules/ui_web/e2e_simplificado_test.go:155:25: SA1019: page.QuerySelector is deprecated: Use locator-based [Page.Locator] instead. Read more about [locators]. (staticcheck)
+		productSelect, err := page.QuerySelector("#product")
+		                      ^
+modules/ui_web/e2e_simplificado_test.go:160:19: SA1019: productSelect.QuerySelectorAll is deprecated: Use locator-based [Page.Locator] instead. Read more about [locators]. (staticcheck)
+		options, err := productSelect.QuerySelectorAll("option")
+		                ^
+modules/ui_web/e2e_simplificado_test.go:210:13: SA1019: page.Click is deprecated: Use locator-based [Locator.Click] instead. Read more about [locators]. (staticcheck)
+		if err := page.Click("text=Caixa"); err != nil {
+		          ^
+modules/ui_web/e2e_simplificado_test.go:219:16: SA1019: page.WaitForSelector is deprecated: Use web assertions that assert visibility or a locator-based [Locator.WaitFor] instead. Read more about [locators]. (staticcheck)
+		if _, err := page.WaitForSelector("text=Extrato Recente"); err != nil {
+		             ^
+modules/ui_web/internal/handler/accountant_handler_test.go:22:5: SA5011(related information): this check suggests that the pointer can be nil (staticcheck)
+	if handler == nil {
+	   ^
+modules/ui_web/internal/handler/accountant_handler_test.go:26:13: SA5011: possible nil pointer dereference (staticcheck)
+	if handler.BaseHandler == nil {
+	           ^
+modules/ui_web/internal/handler/accountant_handler_test.go:36:33: SA5011: possible nil pointer dereference (staticcheck)
+	accountantID, valid := handler.authHandler.GetCurrentEntity(req)
+	                               ^
+modules/ui_web/internal/handler/accountant_handler_test.go:165:5: SA5011(related information): this check suggests that the pointer can be nil (staticcheck)
+	if handler == nil {
+	   ^
+modules/ui_web/internal/handler/accountant_handler_test.go:169:13: SA5011: possible nil pointer dereference (staticcheck)
+	if handler.BaseHandler == nil {
+	           ^
+modules/ui_web/internal/handler/accountant_link_handler.go:64:3: QF1003: could use tagged switch on userType (staticcheck)
+		if userType == "empreendimento" {
+		^
+modules/ui_web/internal/handler/legal_handler.go:28:3: QF1003: could use tagged switch on count (staticcheck)
+		if count == 0 {
+		^
+modules/ui_web/internal/handler/legal_handler.go:152:4: QF1003: could use tagged switch on count (staticcheck)
+			if count == 0 {
+			^
+modules/ui_web/internal/handler/member_handler.go:465:2: QF1003: could use tagged switch on r.Method (staticcheck)
+	if r.Method == http.MethodGet {
+	^
+modules/ui_web/internal/handler/supply_handler.go:1011:4: QF1003: could use tagged switch on item.Type (staticcheck)
+			if item.Type == "PRODUTO" {
+			^
+modules/ui_web/test_integracao_unidades_test.go:94:15: SA4010: this result of append is never used, except maybe in other appends (staticcheck)
+				itemIDs = append(itemIDs, "item_"+item.name)
+				          ^
+modules/ui_web/test_integracao_unidades_test.go:126:4: QF1003: could use tagged switch on item.unit (staticcheck)
+			if item.unit == "UNIDADE" {
+			^
+modules/ui_web/e2e_pdv_estoque_caixa_test.go:573:6: func takeScreenshot is unused (unused)
+func takeScreenshot(page playwright.Page, name string) {
+     ^
+modules/ui_web/internal/handler/auth_handler_mock.go:13:2: field lifecycleManager is unused (unused)
+	lifecycleManager lifecycle.LifecycleManager
+	^
+modules/ui_web/internal/handler/auth_handler_mock.go:14:2: field tmpl is unused (unused)
+	tmpl             *template.Template
+	^
+modules/ui_web/internal/handler/budget_templates.go:4:7: const budgetTemplates is unused (unused)
+const budgetTemplates = `
+      ^
+modules/ui_web/internal/handler/supply_handler.go:620:6: func renderStockItemsList is unused (unused)
+func renderStockItemsList(w http.ResponseWriter, entityID string, stockItems []*supply.StockItem, newItemName string) {
+     ^
+385 issues:
+* errcheck: 272
+* funlen: 16
+* gocyclo: 27
+* staticcheck: 65
+* unused: 5
+

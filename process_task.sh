@@ -1,1 +1,0 @@
-scripts/workflow/process_task.sh

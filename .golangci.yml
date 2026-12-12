@@ -1,0 +1,33 @@
+version: "2"
+
+# Criado pelo contrato docs/contratos/ING-00.md (metodo-ia-dev, REGRAS_PROJETO.md seção 3,
+# regra 9 — "qualidade de código verificável por ferramenta, não só por leitura").
+#
+# Estratégia de adoção: o repositório tem 17 sprints de código sem lint de complexidade ou
+# duplicação. Rodar isto sem ressalva bloquearia todo PR por achado pré-existente. Por isso:
+#   - golangci-lint roda em CI com `--new-from-rev=origin/main`, ou seja, só avalia linhas
+#     novas/alteradas em cada PR (ver .github/workflows/ci.yml) — código pré-existente intocado
+#     não bloqueia.
+#   - O achado completo contra o estado atual do repositório fica registrado, uma vez, em
+#     docs/contratos/ING-00_baseline_lint.txt — não é lista de exceção, é evidência do estado
+#     real no momento do bootstrap (REGRAS_PROJETO.md seção 3, regra 9: "achado real", não
+#     promessa em prosa).
+
+linters:
+  default: standard
+  enable:
+    - gocyclo
+    - funlen
+    - dupl
+  settings:
+    gocyclo:
+      min-complexity: 15
+    funlen:
+      lines: 80
+      statements: 60
+    dupl:
+      threshold: 150
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

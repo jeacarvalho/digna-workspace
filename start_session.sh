@@ -1,1 +1,0 @@
-scripts/workflow/start_session.sh

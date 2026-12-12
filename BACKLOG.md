@@ -1,0 +1,416 @@
+# BACKLOG.md — Projeto Digna
+
+> Migrado de `docs/06_roadmap/03_backlog.md` (v1.4, 27/03/2026) e `docs/06_roadmap/04_status.md`
+> (v2.0, 27/03/2026) para o formato de épico/item de `metodo-ia-dev`, com "Estado" reapurado
+> contra a evidência real do repositório (`git log`), não copiado das datas desses documentos.
+> Os documentos originais ficam como histórico em `docs/06_roadmap/` — não editá-los como se
+> fossem a fonte viva do backlog a partir de agora; esta é.
+>
+> **Convenção de prefixo:** `ING-xx` = infraestrutura/processo (gates, CI); `RF-xx` = requisito
+> funcional já numerado pelo BRD/PDF v1.0 do Digna (mantido para não perder rastreabilidade com
+> `docs/02_product/01_requirements.md`); `MOD-xx` = modularização técnica; `EXP-xx` = expansão sem
+> número de RF ainda atribuído.
+
+## Antes de priorizar um item novo
+
+Pergunta obrigatória (`metodo-ia-dev`): **"isso fecha uma lacuna real da missão declarada em
+`REGRAS_PROJETO.md`, seção 1, ou só adiciona detalhe a algo que já está coberto?"**
+
+---
+
+### Épico ING | Infraestrutura e gates de qualidade
+
+#### ING-00 | Bootstrap dos gates de qualidade e CI
+
+Marco: V1 | Situação: executado — aguardando revisão a frio e merge do PR
+
+Objetivo: instalar e configurar lint/análise estática com limite de complexidade
+(`golangci-lint`), detector de duplicação (quando o linter escolhido oferecer), scan de segredo
+(`gitleaks`, já presente na estação) integrado ao fluxo de commit, auditoria de dependências
+(`govulncheck`), e workflow de CI com branch protegida — nenhum existia antes no repositório.
+
+Tarefas: ver contrato `docs/contratos/ING-00.md` (executado; seção 6 com todos os critérios
+marcados, seção 9 aguardando revisor).
+
+Critério de aceite: os quatro comandos (lint, scan de segredo, auditoria de dependência, CI em
+PR) existem, estão documentados em `REGRAS_PROJETO.md` seção 2, e rodam com sucesso contra o
+estado atual do repositório sem relaxar nenhum teste existente.
+
+Estado (2026-12-12): ✅ executado em [PR #1](https://github.com/jeacarvalho/digna-workspace/pull/1)
+(branch `feat/metodo-ia-dev-bootstrap-ing-00`). CI real (run `48985007715`, o mais recente do
+branch): `lint` ✓, `secret-scan` ✓, `dependency-audit` ✓, `test` ✗ honesto (achados de `ING-01`,
+não bloqueante). Branch `main` protegida via API do GitHub, exigindo
+`lint`+`secret-scan`+`dependency-audit`. Durante a execução, dois achados reais levaram a
+decisões do usuário, registradas como itens próprios: `ING-01` (9 testes pré-existentes
+quebrados — 3 em `core_lume`, `TestCashPage_RendersWithoutErrors`, 5 E2E por driver Playwright
+não instalado; contagem corrigida em 12/12/2026 após a revisão a frio apontar que o contrato
+original citava só "4") e `ING-02` (vulnerabilidades de stdlib, resolvidas com bump de
+`go1.25.4` para `go1.26.12`). Revisão a frio concluída em 12/12/2026: **APROVADO COM RESSALVAS**
+(parecer completo em `docs/contratos/ING-00.md` seção 9). Achado mais relevante: o commit
+`8c81b55` misturou, sem registro de evidência, as mudanças pré-staged pelo planejador com as
+autorizadas por `ING-00` — a autorização em si existia (respostas do usuário antes do commit),
+só não estava documentada dentro do contrato; corrigido retroativamente no próprio contrato.
+Falta: merge do PR.
+
+Decisões pendentes: nenhuma — falta só revisão a frio e merge do PR #1.
+
+Origem: regra do método (`metodo-ia-dev`, `TEMPLATE_GENESE_PROJETO.md` §4) — nenhum outro item de
+código deveria ser priorizado antes dele.
+
+#### ING-01 | Corrigir testes quebrados pré-existentes (descobertos pelo bootstrap ING-00)
+
+Marco: V1 | Situação: novo — bloqueador para branch protegida exigir "testes passam"
+
+Objetivo: corrigir os 4 testes que já falhavam no `main` antes de qualquer alteração desta
+migração, descobertos ao rodar `make test-coverage` como parte da execução de `ING-00`:
+
+1. `TestInitialHelpTopics` (`modules/core_lume/internal/domain`) — espera 6 tópicos de ajuda,
+   o seed real tem 21 desde o commit `5df629f` (RF-30). Asserção ficou presa no número antigo.
+2. `TestMockHelpRepository_SeedTopics` (`modules/core_lume/internal/repository`) — mesma causa.
+3. `TestHelpService_Initialize` (`modules/core_lume/internal/service`) — mesma causa.
+4. `TestCashPage_RendersWithoutErrors` (`modules/ui_web/internal/handler`) — falha com
+   `lstat templates: no such file or directory`; `go test` roda cada pacote com o diretório do
+   próprio pacote como `cwd`, e o handler carrega template com caminho relativo `"templates"` —
+   falha sempre que executado assim, não é falha de ambiente.
+
+Fora de escopo deste item (mas relacionado — avaliar separadamente se vira item próprio): testes
+E2E (Playwright) falham com `please install the driver (v1.57.0) first` — pré-requisito de
+ambiente (driver nunca instalado neste clone), não bug de código; resolver com
+`scripts/dev/setup_test_env.sh` ou instalação direta do driver, não com mudança de teste.
+
+**Achado adicional (mesma investigação):** o target `make test-coverage` engole o código de
+saída de cada módulo (`go test ... | grep ... || true`) — a pipeline nunca falha, mesmo com teste
+quebrado. Isso significa que `make test-coverage` sempre "passa" independente do resultado real;
+quem confiar nele localmente para validar uma tarefa está sendo enganado. `ci.yml` já contorna
+isso rodando `go test` direto, sem o Makefile, no job `test` — mas o target em si continua
+quebrado para quem o usa fora da CI. Corrigir isso é parte do mesmo item (ou motivo para separar
+em `ING-01b`, à critério de quem priorizar).
+
+Critério de aceite: os 3 testes de `help_topic`/`help_repository`/`help_service` refletem o
+número real de tópicos (ou usam `len(seed real)` em vez de literal, para não repetir o problema
+quando o seed crescer de novo); `TestCashPage_RendersWithoutErrors` passa independente do `cwd`
+em que `go test` o executa.
+
+Estado (2026-12-12): 📋 novo — decisão do usuário (ver `docs/contratos/ING-00.md`, seção 1): até
+este item ser concluído, a CI de PR (`.github/workflows/ci.yml`) roda os testes e reporta
+resultado, mas não bloqueia merge por eles — só lint no diff, scan de segredo e auditoria de
+dependência bloqueiam. Quando `ING-01` for concluído, promover "testes passam" a exigência
+obrigatória da branch protegida.
+
+Origem: descoberta durante a execução de `ING-00` (metodologia "diante de comportamento
+inesperado", `TEMPLATE_CONTRATO_TAREFA.md` seção 7); decisão de política registrada com o
+usuário em 12/12/2026.
+
+#### ING-02 | Atualizar toolchain Go (1.25.4 → 1.26.12) — corrige CVEs de stdlib (crypto/tls, crypto/x509, net/http)
+
+Marco: V1 | Situação: concluído
+
+Objetivo: eliminar vulnerabilidades reais da biblioteca padrão do Go, descobertas pelo primeiro
+run do job `dependency-audit` (PR #1) — não uma dependência de terceiro, a própria stdlib
+(`crypto/tls`, `crypto/x509`) na versão `go 1.25.4` fixada em `go.work` e nos 14 `go.mod`.
+
+Estado (2026-12-12): ✅ bump em duas etapas. Primeiro `go 1.25.4` → `go 1.25.7` (resolveu as 36
+vulnerabilidades originais). O run real de CI revelou que o banco de vulnerabilidades (atualizado
+em 11/12/2026) já tem correções novas só disponíveis em `go1.26.9`+ — a série `1.25.x` não recebe
+mais backport delas. Segunda etapa, aprovada explicitamente pelo usuário na mesma sessão:
+`go 1.25.7` → `go 1.26.12`. Build e teste revalidados nas duas etapas, sem regressão (as mesmas
+9 falhas pré-existentes já catalogadas em `ING-01` — contagem corrigida em 12/12/2026 pela
+revisão a frio: o texto original deste item dizia "4", contando só os 3 testes de `core_lume` +
+`TestCashPage_RendersWithoutErrors`, sem somar os 5 testes E2E de driver Playwright não
+instalado, também pré-existentes). `dependency-audit` passa a ser check obrigatório da branch
+protegida. Contrato e adendo de escopo em `docs/contratos/ING-02.md`.
+
+Origem: descoberta durante a execução de `ING-00`; decisão do usuário em 12/12/2026 de corrigir
+a causa imediatamente, em vez de só registrar o risco.
+
+---
+
+### Épico CRED | Ecossistema de Crédito (Fase 3, PDF v1.0)
+
+#### CRED-01 (RF-27) | DAS MEI — cálculo automático
+
+Marco: Fase 3 | Situação: concluído
+
+Objetivo: cálculo automático do DAS MEI com base no faturamento mensal, tabela de salário mínimo
+versionada, alertas de vencimento.
+
+Estado (2026-12-12): ✅ implementado no commit `5df629f` ("feat: implement RF-27, RF-19, RF-30
+(Fase 1 & 2)") — domínio, repositório, serviço, handler, templates e 17 testes unitários. Os
+documentos `docs/06_roadmap/03_backlog.md` e `04_status.md` ainda marcam este item como
+"📋 Backlog" porque não foram atualizados após esse commit — **não confiar nesses dois arquivos
+para o estado deste item**, confiar neste `BACKLOG.md`.
+
+Origem: PDF v1.0, seção 4.1.
+
+#### CRED-02 (RF-19) | Perfil de Elegibilidade — campos complementares
+
+Marco: Fase 3 | Situação: concluído (Fase 1 & 2 do próprio item)
+
+Objetivo: campos complementares de elegibilidade (CadÚnico, inadimplência, finalidade do
+crédito, tipo de entidade, valor necessário) preenchidos uma única vez, reaproveitando dados já
+capturados pelo ERP.
+
+Estado (2026-12-12): ✅ Fase 1 & 2 implementadas no commit `5df629f` — domínio, repositório,
+serviço, handler, template de formulário, 13 testes unitários. Mesma ressalva de desatualização
+de `docs/06_roadmap/*` que o item CRED-01.
+
+Origem: PDF v1.0, seção 9.
+
+#### CRED-03 (RF-30) | Sistema de Ajuda Educativa Estruturada
+
+Marco: Transversal | Situação: concluído (Fase 1 & 2 do próprio item)
+
+Objetivo: ajuda contextual que traduz termos técnicos (CadÚnico, CNAE, DAS MEI etc.) em
+linguagem popular, com botão "?" ligado a `help_topics` em `central.db`.
+
+Estado (2026-12-12): ✅ 20 tópicos de ajuda, componente `help_tooltip.html`, integração em 9
+templates com 24+ links, handlers de listagem/busca/visualização, 15 testes — implementado no
+commit `5df629f`. Pendente (ver Decisões pendentes): critério pedagógico de aceite ("usuário com
+5ª série entende sem ajuda externa") ainda não tem evidência de teste de usabilidade real
+registrada — é uma validação qualitativa que nenhum comando automatizado cobre; se uma tarefa
+futura tocar este módulo, o contrato deve declarar explicitamente essa lacuna na seção 4
+("Lacunas"), não presumir que os 20 tópicos já foram validados por usuário real.
+
+Decisões pendentes: revisão de conteúdo educativo por ITCPs/comunidade (exigida em
+`docs/04_governance/governance.md`, Comitê Pedagógico) ainda não ocorreu — decisão de produto,
+não técnica; registrar aqui quando resolvida.
+
+Origem: decisão de sessão 27/03/2026 (PDF v1.0).
+
+#### CRED-04 (RF-18) | Motor de Indicadores Econômico-Financeiros
+
+Marco: Fase 3 | Situação: novo
+
+Objetivo: coleta diária de SELIC/IPCA/CDI (BCB SGS), câmbio (BCB PTAX), Focus e indicadores
+sociais (IBGE SIDRA), com cache local (`central.db`, TTL) e camada de interpretação
+contextualizada. Critério de aceite: nenhum usuário preenche dado econômico manualmente.
+
+Estado (2026-12-12): 📋 não iniciado.
+
+Decisões pendentes: nenhuma registrada; depende de `ING-00` já que cria módulo novo
+(`indicators_engine`) sujeito aos gates de qualidade.
+
+Origem: PDF v1.0, seção 5.
+
+#### CRED-05 (RF-20) | Portal de Oportunidades — MVP (3 programas)
+
+Marco: Fase 3 | Situação: novo
+
+Objetivo: match automático do perfil (CRED-02) contra 3 programas (Acredita no Primeiro Passo,
+Pronampe, Niterói Empreendedora), ranqueamento por custo efetivo, checklist de documentos,
+alertas de prazo.
+
+Estado (2026-12-12): 📋 não iniciado.
+
+Decisões pendentes: depende de CRED-04 (taxas do Motor para ranqueamento) e de CRED-02 (já
+concluído) — não abrir contrato combinando CRED-04 e CRED-05 "para aproveitar a sessão" (regra
+"um contrato, um item").
+
+Origem: PDF v1.0, seção 6.
+
+#### CRED-06 (RF-21) | Checklist e alertas de documentos
+
+Marco: Fase 3 | Situação: novo
+
+Objetivo: integração com portais de certidão (PGFN, estadual, municipal), scraping do DOU,
+notificações de prazo, dashboard de documentos pendentes.
+
+Estado (2026-12-12): 📋 não iniciado. Depende de CRED-05.
+
+Origem: PDF v1.0.
+
+#### CRED-07 (RF-22) | Monitoramento de DOU
+
+Marco: Fase 3 | Situação: novo
+
+Objetivo: scraper do Diário Oficial da União, classificação automática por relevância/match,
+notificação proativa.
+
+Estado (2026-12-12): 📋 não iniciado.
+
+Origem: PDF v1.0.
+
+#### CRED-08 (RF-23) | Dashboard de elegibilidade
+
+Marco: Fase 3 | Situação: novo
+
+Objetivo: visão consolidada de programas elegíveis, status de candidatura, histórico.
+
+Estado (2026-12-12): 📋 não iniciado. Depende de CRED-05.
+
+Origem: PDF v1.0.
+
+---
+
+### Épico CONF | Adequação Estatal e Conformidade Digital (Fase 2)
+
+#### CONF-01 (RF-14) | Blindagem Tributária — EFD-Reinf e ECF
+
+Marco: Fase 2 | Situação: novo — **risco alto, exige planejamento com modelo de maior
+capacidade** (dados fiscais, Ato Cooperativo, Lei 5.764/71 e LC 214/2025).
+
+Objetivo: módulo `tax_compliance` para retenções via Web Service (EFD-Reinf, séries
+R-2000/R-4000), expurgo de receitas de Atos Cooperativos no Bloco M da ECF, alimentação da
+DCTFWeb.
+
+Estado (2026-12-12): 📋 não iniciado.
+
+Origem: PDF v1.0; `docs/NEXT_STEPS.md` (consultoria estratégica 13/03/2026).
+
+#### CONF-02 (RF-15) | Integração real Gov.br e governança digital
+
+Marco: Fase 2 | Situação: novo — risco alto (substitui mock de autenticação por fluxo real
+OAuth2 + assinatura eletrônica qualificada).
+
+Objetivo: login real via Cidadania Digital, assinatura eletrônica qualificada (Lei 14.063/2020)
+para atas de assembleia, anonimização de votação (IN DREI 79/2020), ICP-Brasil.
+
+Estado (2026-12-12): 📋 não iniciado.
+
+Origem: PDF v1.0.
+
+#### CONF-03 (RF-16) | Inclusão sanitária — MTSE/MAPA
+
+Marco: Fase 2 | Situação: novo.
+
+Objetivo: módulo `sanitary_compliance`, Memorial Técnico Sanitário automatizado (Portaria MAPA
+393/2021), exportação para o SEI.
+
+Estado (2026-12-12): 📋 não iniciado.
+
+Origem: PDF v1.0.
+
+#### CONF-04 (RF-17) | Integração CADSOL/SINAES automática
+
+Marco: Fase 2 | Situação: novo.
+
+Objetivo: substituir mocks do módulo `integrations` por Web Services reais do MTE (Decreto
+12.784/2025), matrícula automática de entidades `FORMALIZED`.
+
+Estado (2026-12-12): 📋 não iniciado.
+
+Origem: PDF v1.0.
+
+---
+
+### Épico REDE | Rede de Intercooperação (Fase 4)
+
+#### REDE-01 (RF-24) | Perfil público da entidade
+
+Marco: Fase 4 | Situação: novo. Critério de aceite: dado sensível nunca exposto publicamente.
+
+Estado (2026-12-12): 📋 não iniciado.
+
+Origem: PDF v1.0, seção 7.
+
+#### REDE-02 (RF-25) | Mural de necessidades
+
+Marco: Fase 4 | Situação: novo.
+
+Estado (2026-12-12): 📋 não iniciado. Depende de REDE-01 (hash anonimizado de EntityID).
+
+Origem: PDF v1.0, seção 7.
+
+#### REDE-03 (RF-26) | Match de oportunidades B2B
+
+Marco: Fase 4 | Situação: novo. Depende de REDE-01 e REDE-02.
+
+Estado (2026-12-12): 📋 não iniciado.
+
+Origem: PDF v1.0, seção 7.
+
+---
+
+### Épico MOD | Modularização técnica (SRP)
+
+> Documentado desde 13/03/2026 em `docs/NEXT_STEPS.md`; migrado aqui porque é dívida técnica real,
+> não especulação — teste do backlog aplicado: fecha lacuna de SRP já identificada, não decora
+> algo que já está pronto.
+
+#### MOD-01 | Extrair módulo `member_management`
+
+Marco: Pós-v1 | Situação: pendência a validar.
+
+Objetivo: mover `Member` (entidade, serviço) de `core_lume` e o handler mock de `ui_web` para um
+módulo dedicado `member_management`.
+
+Estado (2026-12-12): 🟡 só documentado (passo 1 de 7 concluído em 13/03/2026); nenhum arquivo
+movido ainda — confirmar contra `modules/` antes de assumir que avançou.
+
+Origem: `docs/NEXT_STEPS.md`.
+
+#### MOD-02 | Modularizar `reporting`
+
+Marco: Pós-v1 | Situação: pendência a validar.
+
+Objetivo: handlers em `ui_web`, templates, exportação PDF/CSV/Excel, relatórios por período/membro.
+
+Estado (2026-12-12): 🟡 módulo existe com cálculo básico de sobras; resto não confirmado.
+
+Origem: `docs/NEXT_STEPS.md`.
+
+#### MOD-03 | Integrar `sync_engine`
+
+Marco: Pós-v1 | Situação: pendência a validar.
+
+Objetivo: handler em `ui_web`, integração bidirecional com outros módulos, conexão com serviço
+cloud.
+
+Estado (2026-12-12): 🟡 módulo existe isolado (troca intercooperativa, rastreamento delta);
+integração de UI não confirmada.
+
+Origem: `docs/NEXT_STEPS.md`.
+
+---
+
+### Épico EXP | Expansão de longo prazo (sem RF numerado ainda)
+
+> Itens de baixo detalhamento — qualquer um destes precisa de uma sessão de planejamento própria
+> (não um contrato direto) antes de virar item executável, porque a descoberta de viabilidade
+> ainda não foi feita para nenhum deles.
+
+#### EXP-01 | Múltiplas moedas sociais (BCDs)
+
+Situação: hipótese ainda não validada. Origem: `docs/06_roadmap/03_backlog.md`.
+
+#### EXP-02 | Estoque substantivo (sementes, animais, horas-trabalho)
+
+Situação: hipótese ainda não validada. Origem: `docs/06_roadmap/03_backlog.md`.
+
+#### EXP-03 | Rateio de sobras — painel de aprovação em Assembleia
+
+Situação: hipótese ainda não validada. Origem: `docs/06_roadmap/03_backlog.md`.
+
+#### EXP-04 | Integração contábil fiscal direta (API, sem arquivo intermediário)
+
+Situação: hipótese ainda não validada. Origem: `docs/06_roadmap/03_backlog.md`.
+
+#### EXP-05 | Score de crédito social
+
+Situação: hipótese ainda não validada. Origem: `docs/06_roadmap/03_backlog.md`.
+
+#### EXP-06 | API pública restrita (OpenAPI/Swagger)
+
+Situação: hipótese ainda não validada. Origem: `docs/06_roadmap/03_backlog.md`.
+
+#### EXP-07 | App mobile nativo / relatórios PDF avulsos
+
+Situação: hipótese ainda não validada. Origem: `docs/06_roadmap/03_backlog.md`.
+
+---
+
+## Funcionalidades já concluídas (Sprints 1–16) — referência, não contrato retroativo
+
+Implementadas antes da adoção deste método; não reabrir como item de backlog só para formalizar
+retroativamente. Resumo (detalhe completo em `docs/06_roadmap/03_backlog.md` e
+`docs/06_roadmap/04_status.md`, e teste real em `docs/06_roadmap/05_session_log.md`):
+
+- RF-01 a RF-13: PDV com partidas dobradas invisíveis, registro de trabalho (ITG 2002), reservas
+  obrigatórias, dossiê de formalização, sincronização offline-first, intercooperação B2B, gestão
+  de caixa, gestão de membros, compras/estoque, orçamento, painel do contador social (RF-11),
+  exportação SPED/CSV, vínculo contábil com delegação temporal (RF-12, 95%), visão analítica do
+  contador social (RF-13, 95%).
+- Identidade visual "Soberania e Suor", templates cache-proof, testes E2E com Playwright.
+- 311/311 testes unitários passando (estado registrado em `04_status.md` antes do commit
+  `5df629f`; os 41 testes desse commit ainda não entraram nesse total agregado — recontar antes
+  de citar "311/311" como número atual).

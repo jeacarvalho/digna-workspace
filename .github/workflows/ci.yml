@@ -1,0 +1,102 @@
+name: CI
+
+# Criado pelo contrato docs/contratos/ING-00.md. Roda os passos 1, 2 e 5 da seção 5 desse
+# contrato (pré-validação, construção/testes, e o que o revisor pode repetir com segurança) —
+# nunca o passo 3 (operação de efeito externo); deploy/publicação não entram aqui.
+#
+# Política acordada em 12/12/2026 (ver BACKLOG.md, item ING-01): o job `test` roda e reporta
+# status real, mas NÃO é obrigatório na branch protegida enquanto ING-01 (testes pré-existentes
+# quebrados) não for concluído. `lint`, `secret-scan` e `dependency-audit` são obrigatórios desde
+# já. Configurar isso em Settings → Branches → Branch protection rules → Require status checks:
+# marcar "lint", "secret-scan" e "dependency-audit"; deixar "test" fora da lista até ING-01
+# fechar — depois disso, adicioná-lo também.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+env:
+  GO_VERSION: "1.26.12"
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - name: Instalar golangci-lint
+        run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.5.0
+      - name: Lint só do código novo/alterado (diff contra origin/main)
+        run: |
+          set -e
+          git fetch origin main --depth=1 || true
+          FAILED=0
+          for mod in modules/*/; do
+            name=$(basename "$mod")
+            echo "== lint: $name =="
+            (cd "$mod" && "$(go env GOPATH)/bin/golangci-lint" run --new-from-rev=origin/main -c "$GITHUB_WORKSPACE/.golangci.yml" ./...) || FAILED=1
+          done
+          exit $FAILED
+
+  secret-scan:
+    name: secret-scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks detect
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependency-audit:
+    name: dependency-audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - name: Instalar govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
+      - name: Auditoria de dependências por módulo
+        run: |
+          set -e
+          FAILED=0
+          for mod in modules/*/; do
+            name=$(basename "$mod")
+            echo "== govulncheck: $name =="
+            (cd "$mod" && "$(go env GOPATH)/bin/govulncheck" ./...) || FAILED=1
+          done
+          exit $FAILED
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - name: Testes com cobertura (reporta status real; não obrigatório até BACKLOG.md ING-01 fechar)
+        # Não usa `make test-coverage`: aquele target engole o código de saída de cada módulo
+        # (`grep ... || true`), então nunca falharia mesmo com teste quebrado — o que anularia o
+        # próprio propósito deste job (reportar status real). Achado registrado no BACKLOG.md,
+        # item ING-01.
+        run: |
+          set -e
+          FAILED=0
+          for mod in modules/*/; do
+            name=$(basename "$mod")
+            echo "== test: $name =="
+            (cd "$mod" && go test ./... -cover) || FAILED=1
+          done
+          exit $FAILED

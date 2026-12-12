@@ -1,6 +1,6 @@
 module github.com/providentia/digna/pdv_ui
 
-go 1.25.4
+go 1.26.12
 
 require (
 	github.com/providentia/digna/core_lume v0.0.0

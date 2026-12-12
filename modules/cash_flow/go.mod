@@ -1,6 +1,6 @@
 module github.com/providentia/digna/cash_flow
 
-go 1.25.4
+go 1.26.12
 
 require github.com/providentia/digna/lifecycle v0.0.0
 
