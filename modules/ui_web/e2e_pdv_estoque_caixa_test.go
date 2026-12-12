@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/playwright-community/playwright-go"
+	"github.com/mxschmitt/playwright-go"
 	"github.com/providentia/digna/lifecycle/pkg/lifecycle"
 	"github.com/providentia/digna/ui_web/internal/handler"
 	"github.com/providentia/digna/ui_web/internal/middleware"

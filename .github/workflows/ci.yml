@@ -86,6 +86,12 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: ${{ env.GO_VERSION }}
+      # ING-09: o driver do Playwright precisa ser instalado antes dos testes do
+      # ui_web (usa github.com/mxschmitt/playwright-go, que baixa Node.js + npm
+      # playwright no primeiro uso). `--with-deps` funciona no runner (sudo sem senha).
+      - name: Instala driver Playwright (chromium) para ui_web
+        run: go run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
+        working-directory: modules/ui_web
       - name: Testes com cobertura (reporta status real; não obrigatório até BACKLOG.md ING-01 fechar)
         # Não usa `make test-coverage`: aquele target engole o código de saída de cada módulo
         # (`grep ... || true`), então nunca falharia mesmo com teste quebrado — o que anularia o

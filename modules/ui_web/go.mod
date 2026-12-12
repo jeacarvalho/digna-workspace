@@ -4,7 +4,7 @@ go 1.26.12
 
 require (
 	github.com/mattn/go-sqlite3 v1.14.34
-	github.com/playwright-community/playwright-go v0.5700.1
+	github.com/mxschmitt/playwright-go v0.6401.0
 	github.com/providentia/digna/budget v0.0.0
 	github.com/providentia/digna/cash_flow v0.0.0
 	github.com/providentia/digna/core_lume v0.0.0
@@ -19,7 +19,6 @@ require (
 
 require (
 	github.com/deckarep/golang-set/v2 v2.8.0 // indirect
-	github.com/go-jose/go-jose/v3 v3.0.4 // indirect
 	github.com/go-stack/stack v1.8.1 // indirect
 )
 
