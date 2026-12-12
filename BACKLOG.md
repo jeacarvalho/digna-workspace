@@ -284,7 +284,7 @@ Origem: achado da execução de `docs/contratos/ING-03.md`, 12/12/2026.
 
 #### ING-07 | Teste `TestRF12_Integration/Testar_filtro_temporal` usa janela fixa de 2024 contra vínculo criado com `time.Now()`
 
-Marco: V1 | Situação: novo
+Marco: V1 | Situação: concluído e mergeado (ver PR; veredito na seção 9 de `docs/contratos/ING-07.md`)
 
 Objetivo: corrigir o subteste `Testar filtro temporal` de `TestRF12_Integration`
 (`modules/ui_web/e2e_rf12_accountant_link_test.go:296-332`). O subteste cria um vínculo
@@ -304,10 +304,55 @@ outros testes do mesmo arquivo que evitam datas fixas (ex. `testEntityID` usa
 Critério de aceite: `go test -run TestRF12_Integration -v -timeout 15s ./...` em `modules/ui_web`
 passa 100%, incluindo o subteste `Testar_filtro_temporal`.
 
-Estado (2026-12-12): 📋 novo — descoberto pela correção de `ING-06`: o subteste nunca tinha
-chance de rodar antes (o deadlock sempre travava o teste anterior primeiro).
+Estado (2026-12-12): ✅ corrigido. Trocada a janela fixa de 2024 por `time.Now().AddDate(-1,0,0)`
+até `time.Now().AddDate(1,0,0)`, exatamente como previsto. Confirmado: `TestRF12_Integration`
+passa 100% numa execução isolada (`-run`). **Achado durante a execução:** `-count=5` revelou que
+o subteste `Criar e listar vínculos`, dentro do mesmo `TestRF12_Integration`, falha de forma
+determinística a partir da 2ª repetição (`UNIQUE constraint failed:
+enterprise_accountants.enterprise_id, enterprise_accountants.accountant_id`) — causa raiz
+distinta e mais profunda que a deste contrato (ver `ING-08`), fora do seu escopo (não é a janela
+de data, é a tabela `enterprise_accountants` ter `UNIQUE(enterprise_id, accountant_id)`
+permanente, e os IDs usados no teste — `"cafe_digna"`/`"contador_social"` — serem fixos em vez de
+únicos por execução). Critério de aceite original ajustado: execução isolada 100% (atingido);
+`-count=5` não é atingível sem tocar `ING-08`, deliberadamente fora de escopo deste contrato.
 
 Origem: achado da execução de `docs/contratos/ING-06.md`, 12/12/2026.
+
+---
+
+#### ING-08 | `UNIQUE(enterprise_id, accountant_id)` permanente impede religar o mesmo contador depois de desativar o vínculo
+
+Marco: V1 | Situação: novo — **possível bug de regra de negócio, não só de teste**
+
+Objetivo: decidir e corrigir a restrição `UNIQUE(enterprise_id, accountant_id)` na tabela
+`enterprise_accountants` (`modules/lifecycle/internal/repository/central_migration.go`,
+migração `create_enterprise_accountants`). O comentário de `AccountantLinkService.CreateLink`
+(`modules/lifecycle/internal/service/accountant_link_service.go:20-21`) diz a regra de negócio
+pretendida é "uma cooperativa só pode ter 1 contador **ATIVO** por vez" — e o código de fato
+desativa o vínculo ativo anterior antes de criar um novo. Mas a `UNIQUE` do banco é sobre o
+**par** `(enterprise_id, accountant_id)`, não sobre "só um ativo": uma vez que um par existiu
+(ativo ou não), **nunca mais** pode ser inserido de novo — mesmo depois de desativado. Ou seja,
+uma cooperativa que desliga um contador e depois quer recontratar o **mesmo** contador (caso de
+uso plausível e provavelmente desejável) não consegue: `CreateLink` falha com `UNIQUE constraint
+failed`.
+
+**Como foi achado:** ao rodar `TestRF12_Integration -count=5` durante a verificação de
+`ING-07`, a 2ª repetição em diante falhou criando o mesmo vínculo `cafe_digna`↔`contador_social`
+pela segunda vez (o teste usa IDs fixos, não únicos por execução, ao contrário de outros testes
+do arquivo) — o que expôs esta restrição real do schema, não um problema do teste em si.
+
+Correção provável (decisão de produto, não só técnica — cabe ao usuário escolher): (a) trocar a
+`UNIQUE(enterprise_id, accountant_id)` por uma constraint parcial que só proíba duplicar um par
+**ativo** (SQLite suporta índice único parcial: `CREATE UNIQUE INDEX ... WHERE status =
+'ACTIVE'`), permitindo reativar/recriar o vínculo depois de uma desativação; ou (b) se a regra
+de negócio pretendida for mesmo "esse par nunca pode se repetir", documentar isso explicitamente
+e ajustar o comentário de `CreateLink` para não sugerir o contrário.
+
+Critério de aceite: depende da decisão de produto acima — a definir no contrato.
+
+Estado (2026-12-12): 📋 novo — descoberto durante a verificação de `docs/contratos/ING-07.md`.
+
+Origem: achado da execução de `docs/contratos/ING-07.md`, 12/12/2026.
 
 ---
 
