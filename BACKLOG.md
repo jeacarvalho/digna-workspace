@@ -482,8 +482,8 @@ Origem: decisão de sessão 27/03/2026 (PDF v1.0).
 
 #### CRED-04 (RF-18) | Motor de Indicadores Econômico-Financeiros
 
-Marco: Fase 3 | Situação: em execução (contrato `docs/contratos/CRED-04.md`, branch
-`feat/cred-04-indicadores-economicos`)
+Marco: Fase 3 | Situação: [PR #9](https://github.com/jeacarvalho/digna-workspace/pull/9) aberto,
+aguardando revisão a frio e merge
 
 Objetivo: coleta diária de SELIC/IPCA/CDI (BCB SGS), câmbio (BCB PTAX), Focus e indicadores
 sociais (IBGE SIDRA), com cache local (`central.db`, TTL) e camada de interpretação
