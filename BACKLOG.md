@@ -22,24 +22,30 @@ Pergunta obrigatória (`metodo-ia-dev`): **"isso fecha uma lacuna real da missã
 
 #### ING-00 | Bootstrap dos gates de qualidade e CI
 
-Marco: V1 | Situação: novo
+Marco: V1 | Situação: executado — aguardando revisão a frio e merge do PR
 
 Objetivo: instalar e configurar lint/análise estática com limite de complexidade
 (`golangci-lint`), detector de duplicação (quando o linter escolhido oferecer), scan de segredo
 (`gitleaks`, já presente na estação) integrado ao fluxo de commit, auditoria de dependências
-(`govulncheck`), e workflow de CI com branch protegida — nenhum existe hoje no repositório.
+(`govulncheck`), e workflow de CI com branch protegida — nenhum existia antes no repositório.
 
-Tarefas: ver contrato `docs/contratos/ING-00.md` (rascunho, aguardando aprovação).
+Tarefas: ver contrato `docs/contratos/ING-00.md` (executado; seção 6 com todos os critérios
+marcados, seção 9 aguardando revisor).
 
 Critério de aceite: os quatro comandos (lint, scan de segredo, auditoria de dependência, CI em
 PR) existem, estão documentados em `REGRAS_PROJETO.md` seção 2, e rodam com sucesso contra o
 estado atual do repositório sem relaxar nenhum teste existente.
 
-Estado (2026-12-12): 🟡 contrato escrito, aguardando aprovação explícita antes de acionar o
-executor (nenhum gate configurado até aqui — confirmado por inspeção: sem `.github/`, sem
-`.golangci.yml`, `go vet` é o único lint, `gitleaks` instalado mas não integrado ao fluxo).
+Estado (2026-12-12): ✅ executado em [PR #1](https://github.com/jeacarvalho/digna-workspace/pull/1)
+(branch `feat/metodo-ia-dev-bootstrap-ing-00`). CI real (run `48984571090`): `lint` ✓,
+`secret-scan` ✓, `dependency-audit` ✓, `test` ✗ honesto (achados de `ING-01`, não bloqueante).
+Branch `main` protegida via API do GitHub, exigindo `lint`+`secret-scan`+`dependency-audit`.
+Durante a execução, dois achados reais levaram a decisões do usuário, registradas como itens
+próprios: `ING-01` (4 testes pré-existentes quebrados) e `ING-02` (vulnerabilidades de stdlib,
+resolvidas com bump de `go1.25.4` para `go1.26.12`). Falta: revisão a frio (seção 9 do contrato)
+e merge.
 
-Decisões pendentes: nenhuma — bloqueante é só a aprovação do contrato.
+Decisões pendentes: nenhuma — falta só revisão a frio e merge do PR #1.
 
 Origem: regra do método (`metodo-ia-dev`, `TEMPLATE_GENESE_PROJETO.md` §4) — nenhum outro item de
 código deveria ser priorizado antes dele.
