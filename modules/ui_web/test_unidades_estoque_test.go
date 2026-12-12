@@ -40,6 +40,7 @@ func TestUnidadesEstoque_E2E(t *testing.T) {
 	t.Run("Teste 1: Cadastro de item com unidade KG", func(t *testing.T) {
 		// Testar cadastro via API
 		formData := url.Values{
+			"entity_id":    {"test-entity"},
 			"name":         {"Açúcar Orgânico"},
 			"type":         {"INSUMO"},
 			"unit":         {"KG"},
@@ -86,6 +87,7 @@ func TestUnidadesEstoque_E2E(t *testing.T) {
 
 	t.Run("Teste 2: Cadastro de item com unidade LITRO", func(t *testing.T) {
 		formData := url.Values{
+			"entity_id":    {"test-entity"},
 			"name":         {"Óleo de Soja"},
 			"type":         {"INSUMO"},
 			"unit":         {"L"},
@@ -123,6 +125,7 @@ func TestUnidadesEstoque_E2E(t *testing.T) {
 	t.Run("Teste 3: Listagem de itens com unidades", func(t *testing.T) {
 		// Primeiro cadastrar um item
 		formData := url.Values{
+			"entity_id":    {"test-entity"},
 			"name":         {"Farinha de Trigo"},
 			"type":         {"INSUMO"},
 			"unit":         {"KG"},
@@ -144,7 +147,7 @@ func TestUnidadesEstoque_E2E(t *testing.T) {
 		resp.Body.Close()
 
 		// Agora testar o endpoint de listagem
-		req, err = http.NewRequest("GET", server.URL+"/api/supply/stock-items", nil)
+		req, err = http.NewRequest("GET", server.URL+"/api/supply/stock-items?entity_id=test-entity", nil)
 		if err != nil {
 			t.Fatalf("failed to create request: %v", err)
 		}
@@ -177,6 +180,7 @@ func TestUnidadesEstoque_E2E(t *testing.T) {
 	t.Run("Teste 4: Validação de unidade inválida", func(t *testing.T) {
 		// Testar com unidade não suportada - deve rejeitar com erro 400
 		formData := url.Values{
+			"entity_id":    {"test-entity"},
 			"name":         {"Item Teste"},
 			"type":         {"PRODUTO"},
 			"unit":         {"UNIDADE_INVALIDA"}, // Unidade não suportada
@@ -208,6 +212,7 @@ func TestUnidadesEstoque_E2E(t *testing.T) {
 	t.Run("Teste 5: Cálculo de custo total com unidade", func(t *testing.T) {
 		// Cadastrar item
 		formData := url.Values{
+			"entity_id":    {"test-entity"},
 			"name":         {"Café em Grãos"},
 			"type":         {"PRODUTO"},
 			"unit":         {"KG"},
@@ -229,7 +234,7 @@ func TestUnidadesEstoque_E2E(t *testing.T) {
 		resp.Body.Close()
 
 		// Buscar listagem e verificar cálculo
-		req, err = http.NewRequest("GET", server.URL+"/api/supply/stock-items", nil)
+		req, err = http.NewRequest("GET", server.URL+"/api/supply/stock-items?entity_id=test-entity", nil)
 		if err != nil {
 			t.Fatalf("failed to create request: %v", err)
 		}
@@ -255,7 +260,7 @@ func TestUnidadesEstoque_E2E(t *testing.T) {
 
 	t.Run("Teste 6: Template de estoque contém campo unidade", func(t *testing.T) {
 		// Testar se o template HTML contém o campo de seleção de unidade
-		req, err := http.NewRequest("GET", server.URL+"/supply/stock", nil)
+		req, err := http.NewRequest("GET", server.URL+"/supply/stock?entity_id=test-entity", nil)
 		if err != nil {
 			t.Fatalf("failed to create request: %v", err)
 		}
@@ -313,7 +318,7 @@ func TestAtualizacaoAutomaticaLista_E2E(t *testing.T) {
 	defer server.Close()
 
 	t.Run("Teste: Endpoint de listagem funciona", func(t *testing.T) {
-		req, err := http.NewRequest("GET", server.URL+"/api/supply/stock-items", nil)
+		req, err := http.NewRequest("GET", server.URL+"/api/supply/stock-items?entity_id=test-entity", nil)
 		if err != nil {
 			t.Fatalf("failed to create request: %v", err)
 		}
@@ -339,6 +344,7 @@ func TestAtualizacaoAutomaticaLista_E2E(t *testing.T) {
 	t.Run("Teste: Fluxo completo cadastro + listagem", func(t *testing.T) {
 		// 1. Cadastrar item
 		formData := url.Values{
+			"entity_id":    {"test-entity"},
 			"name":         {"Teste Atualização"},
 			"type":         {"PRODUTO"},
 			"unit":         {"UNIDADE"},
@@ -360,7 +366,7 @@ func TestAtualizacaoAutomaticaLista_E2E(t *testing.T) {
 		resp.Body.Close()
 
 		// 2. Buscar listagem
-		req, err = http.NewRequest("GET", server.URL+"/api/supply/stock-items", nil)
+		req, err = http.NewRequest("GET", server.URL+"/api/supply/stock-items?entity_id=test-entity", nil)
 		if err != nil {
 			t.Fatalf("failed to create request: %v", err)
 		}
@@ -407,6 +413,7 @@ func TestCalculoCustoUnitario_E2E(t *testing.T) {
 	t.Run("Teste: Cálculo correto de custo total", func(t *testing.T) {
 		// Cadastrar item com valores específicos para testar cálculo
 		formData := url.Values{
+			"entity_id":    {"test-entity"},
 			"name":         {"Produto Teste Cálculo"},
 			"type":         {"PRODUTO"},
 			"unit":         {"UNIDADE"},
@@ -428,7 +435,7 @@ func TestCalculoCustoUnitario_E2E(t *testing.T) {
 		resp.Body.Close()
 
 		// Buscar listagem
-		req, err = http.NewRequest("GET", server.URL+"/api/supply/stock-items", nil)
+		req, err = http.NewRequest("GET", server.URL+"/api/supply/stock-items?entity_id=test-entity", nil)
 		if err != nil {
 			t.Fatalf("failed to create request: %v", err)
 		}
@@ -472,6 +479,7 @@ func TestCalculoCustoUnitario_E2E(t *testing.T) {
 		for i, tc := range testCases {
 			t.Run(fmt.Sprintf("Caso %d: %s", i+1, tc.unit), func(t *testing.T) {
 				formData := url.Values{
+					"entity_id":    {"test-entity"},
 					"name":         {fmt.Sprintf("Teste %s", tc.unit)},
 					"type":         {"INSUMO"},
 					"unit":         {tc.unit},
@@ -493,7 +501,7 @@ func TestCalculoCustoUnitario_E2E(t *testing.T) {
 				resp.Body.Close()
 
 				// Buscar listagem
-				req, err = http.NewRequest("GET", server.URL+"/api/supply/stock-items", nil)
+				req, err = http.NewRequest("GET", server.URL+"/api/supply/stock-items?entity_id=test-entity", nil)
 				if err != nil {
 					t.Fatalf("failed to create request: %v", err)
 				}

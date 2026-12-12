@@ -57,7 +57,7 @@ func TestPricingCalculatorIntegration(t *testing.T) {
 
 	// Testar se a página PDV carrega com o container da calculadora
 	t.Run("PDV page includes pricing calculator", func(t *testing.T) {
-		req := httptest.NewRequest("GET", "/pdv", nil)
+		req := httptest.NewRequest("GET", "/pdv?entity_id=test_coop", nil)
 		rr := httptest.NewRecorder()
 
 		mux.ServeHTTP(rr, req)

@@ -53,6 +53,7 @@ func TestIntegracaoUnidadesEstoque_FluxoCompleto(t *testing.T) {
 
 		for _, item := range testItems {
 			formData := url.Values{
+				"entity_id":    {"test-entity"},
 				"name":         {item.name},
 				"type":         {"INSUMO"},
 				"unit":         {item.unit},
@@ -96,7 +97,7 @@ func TestIntegracaoUnidadesEstoque_FluxoCompleto(t *testing.T) {
 		}
 
 		// PASSO 2: Verificar listagem completa
-		req, err := http.NewRequest("GET", server.URL+"/api/supply/stock-items", nil)
+		req, err := http.NewRequest("GET", server.URL+"/api/supply/stock-items?entity_id=test-entity", nil)
 		if err != nil {
 			t.Fatalf("failed to create request for listagem: %v", err)
 		}
@@ -158,7 +159,7 @@ func TestIntegracaoUnidadesEstoque_FluxoCompleto(t *testing.T) {
 		}
 
 		// PASSO 4: Testar página de estoque completa
-		req, err = http.NewRequest("GET", server.URL+"/supply/stock", nil)
+		req, err = http.NewRequest("GET", server.URL+"/supply/stock?entity_id=test-entity", nil)
 		if err != nil {
 			t.Fatalf("failed to create request for página de estoque: %v", err)
 		}
@@ -208,6 +209,7 @@ func TestIntegracaoUnidadesEstoque_FluxoCompleto(t *testing.T) {
 			{
 				name: "Campo nome faltando",
 				formData: url.Values{
+					"entity_id":    {"test-entity"},
 					"type":         {"INSUMO"},
 					"unit":         {"KG"},
 					"quantity":     {"10"},
@@ -219,6 +221,7 @@ func TestIntegracaoUnidadesEstoque_FluxoCompleto(t *testing.T) {
 			{
 				name: "Campo tipo faltando (usa default INSUMO)",
 				formData: url.Values{
+					"entity_id":    {"test-entity"},
 					"name":         {"Produto Teste"},
 					"unit":         {"KG"},
 					"quantity":     {"10"},
@@ -230,6 +233,7 @@ func TestIntegracaoUnidadesEstoque_FluxoCompleto(t *testing.T) {
 			{
 				name: "Campo quantidade faltando (usa 0)",
 				formData: url.Values{
+					"entity_id":    {"test-entity"},
 					"name":         {"Produto Teste"},
 					"type":         {"INSUMO"},
 					"unit":         {"KG"},
@@ -241,6 +245,7 @@ func TestIntegracaoUnidadesEstoque_FluxoCompleto(t *testing.T) {
 			{
 				name: "Todos campos preenchidos",
 				formData: url.Values{
+					"entity_id":    {"test-entity"},
 					"name":         {"Produto Completo"},
 					"type":         {"PRODUTO"},
 					"unit":         {"UNIDADE"},
