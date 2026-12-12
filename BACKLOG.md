@@ -162,6 +162,60 @@ Origem: achado da revisão a frio de `docs/contratos/ING-01.md` (seção 9), 12/
 
 ---
 
+### Épico GOV | Governança e autogestão
+
+> Nasce da avaliação do sistema feita com a skill `economia-solidaria-ideacao` (12/12/2026):
+> teste do backlog aplicado — fecha lacuna real de transparência/autogestão já modelada no
+> domínio, não decora algo que já está pronto (o backend existe; só não é alcançável por tela).
+
+#### GOV-01 | Tela de registro e consulta de decisões de assembleia
+
+Marco: V1 | Situação: contrato escrito (`docs/contratos/GOV-01.md`), aguardando aprovação
+
+Objetivo: expor em `ui_web` o `governance.Service` já existente em `core_lume`
+(`RecordDecision`, `UpdateDecisionStatus`, e um método novo de listagem, `ListDecisions`),
+persistido em SQLite via `LifecycleManager` — hoje real, testado por nenhum teste e alcançado
+por nenhuma tela. Dá à coletividade um jeito real de registrar e consultar atas de assembleia,
+em vez de esse dado existir só em papel/WhatsApp.
+
+Critério de aceite: ver `docs/contratos/GOV-01.md` seção 6.
+
+Estado (2026-12-12): 📋 contrato escrito, aguardando aprovação explícita antes de acionar o
+executor.
+
+Origem: achado da avaliação do sistema com a skill `economia-solidaria-ideacao`, 12/12/2026 —
+reclassificação de `EXP-03` (ver acima).
+
+#### GOV-02 | Unificar ou conectar `distribution.AssemblyDecision` ao `governance.Decision` real
+
+Marco: V1 | Situação: novo — não iniciado, deliberadamente fora do escopo de `GOV-01`
+
+Objetivo: o módulo `modules/distribution` tem seu próprio tipo `AssemblyDecision` e
+`AssemblyRepository`, usado pelo fluxo de aprovação de rateio de sobras
+(`Distribution.AssemblyDecisionID`, `AssemblyRepository.IsApproved`) — mas **só existe em
+memória** (`MockDistributionRepository`/`MockAssemblyRepository`,
+`modules/distribution/internal/repository/mock.go`, comentário do próprio arquivo: "pode ser
+substituído por implementação real em SQLite"). É um conceito paralelo e desconectado do
+`governance.Decision` real que `GOV-01` está expondo. Esta tarefa decide e executa um dos dois
+caminhos: (a) persistir `distribution`'s em SQLite próprio, ou (b) fazer `distribution` consumir
+`governance.Service` diretamente, eliminando a duplicação. Precisa de decisão de arquitetura
+antes de virar contrato — não é só "copiar o padrão de `GOV-01`".
+
+**Achado relacionado, ainda maior, descoberto na mesma investigação:** não é só
+`AssemblyDecision` que é mock — **o módulo `distribution` inteiro** (`Distribution`,
+`DistributionMember`, `LedgerEntry`) só existe em memória (mesmo arquivo `mock.go`), nunca em
+SQLite. Isso significa que hoje, mesmo com `GOV-01` pronto, o fluxo completo de "calcular sobras
+→ aprovar em assembleia → executar rateio → gerar lançamento contábil" não sobrevive a um
+restart do processo. Avaliar se `GOV-02` deve cobrir isso também ou se merece um item `ING`
+próprio (persistência é infraestrutura, não só governança) — decisão de quem priorizar.
+
+Estado (2026-12-12): 📋 novo — descoberto pela avaliação do sistema com a skill
+`economia-solidaria-ideacao`, não por execução de contrato.
+
+Origem: achado da investigação de `GOV-01`, 12/12/2026.
+
+---
+
 ### Épico CRED | Ecossistema de Crédito (Fase 3, PDF v1.0)
 
 #### CRED-01 (RF-27) | DAS MEI — cálculo automático
@@ -416,7 +470,13 @@ Situação: hipótese ainda não validada. Origem: `docs/06_roadmap/03_backlog.m
 
 #### EXP-03 | Rateio de sobras — painel de aprovação em Assembleia
 
-Situação: hipótese ainda não validada. Origem: `docs/06_roadmap/03_backlog.md`.
+Situação: **reclassificado em 12/12/2026** — não é mais hipótese não validada. A avaliação do
+sistema com a skill `economia-solidaria-ideacao` encontrou que o backend real (persistido em
+SQLite) já existe (`core_lume/pkg/governance`), só nunca foi exposto em tela. Virou `GOV-01`
+(contrato escrito) no épico `GOV`, abaixo — mantido aqui só como registro histórico de que o
+grupo já havia sentido essa necessidade antes de saber que o backend já existia.
+
+Origem: `docs/06_roadmap/03_backlog.md`.
 
 #### EXP-04 | Integração contábil fiscal direta (API, sem arquivo intermediário)
 
