@@ -1,9 +1,11 @@
 package lifecycle_test
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/providentia/digna/lifecycle/pkg/lifecycle"
 )
@@ -172,5 +174,54 @@ func TestSQLiteManager_MultipleConnections(t *testing.T) {
 
 	if db1 != db1Again {
 		t.Error("expected same connection when requesting same entity twice")
+	}
+}
+
+// TestSQLiteManager_FirstAccountantLinkCallDoesNotDeadlock proves that the
+// FIRST call to any AccountantLinkService method on a fresh SQLiteManager
+// (accountantLinkService still nil) does not self-deadlock.
+//
+// Regression context (ING-06): getAccountantLinkService used to acquire
+// m.mu.Lock() and then call the public GetCentralConnection(), which tries
+// m.mu.RLock() on the same non-reentrant sync.RWMutex — the calling
+// goroutine would block forever.
+//
+// The call runs in a separate goroutine with an explicit short timeout via
+// select+time.After, so if the bug reappears the test fails fast and
+// explicitly instead of hanging the whole test binary until the global
+// go test timeout.
+func TestSQLiteManager_FirstAccountantLinkCallDoesNotDeadlock(t *testing.T) {
+	dataDir := t.TempDir()
+
+	sqliteMgr := lifecycle.NewSQLiteManagerWithDataDir(dataDir)
+	defer func() {
+		// Skip CloseAll when the test already failed: a deadlocked manager
+		// keeps m.mu held forever, and CloseAll would block the test binary
+		// the same way, defeating the fast-fail purpose of this test.
+		if !t.Failed() {
+			if err := sqliteMgr.CloseAll(); err != nil {
+				t.Errorf("failed to close all connections: %v", err)
+			}
+		}
+	}()
+
+	done := make(chan error, 1)
+	go func() {
+		link, err := sqliteMgr.CreateLink("cooperativa_ing06", "contador_ing06", "presidente_ing06")
+		if err == nil && link == nil {
+			err = errors.New("CreateLink returned nil link and nil error")
+		}
+		done <- err
+	}()
+
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("first CreateLink on a fresh SQLiteManager returned error: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("first CreateLink on a fresh SQLiteManager deadlocked: " +
+			"getAccountantLinkService holds m.mu.Lock and called GetCentralConnection, " +
+			"which tries m.mu.RLock on the same non-reentrant sync.RWMutex (ING-06)")
 	}
 }

@@ -217,6 +217,90 @@ Origem: achado da revisão a frio de `docs/contratos/GOV-01.md` (seção 9), 12/
 
 ---
 
+#### ING-06 | Deadlock real em `SQLiteManager.getAccountantLinkService` (self-deadlock de `RWMutex`)
+
+Marco: V1 | Situação: novo — **severidade alta, bug de produção, não só de teste**
+
+Objetivo: corrigir um self-deadlock real em
+`modules/lifecycle/pkg/lifecycle/sqlite.go:262` (`getAccountantLinkService`). A função adquire
+`m.mu.Lock()` (escrita) e, ainda com ele preso, chama `m.GetCentralConnection()`
+(`sqlite.go:134`), que tenta `m.mu.RLock()` — `sync.RWMutex` do Go **não é reentrante**: uma
+goroutine que já tem o lock de escrita trava para sempre ao tentar também o de leitura no mesmo
+mutex. Afeta a primeira chamada de qualquer um dos 9 métodos de `AccountantLinkService`
+(`CreateLink`, `DeactivateLink`, `GetEnterpriseLinks`, `GetAccountantLinks`,
+`ValidateAccountantAccess`, `GetValidEnterprisesForAccountant`, etc. — todos passam por
+`getAccountantLinkService()` primeiro) feita num `SQLiteManager` que ainda não abriu a conexão
+central (`m.accountantLinkService == nil`); chamadas seguintes no mesmo processo não travam
+(`svc` já não é `nil`, cai no caminho rápido só com `RLock`). Bug pré-existente desde o commit
+`12d4716` (RF-12, 11/03/2026) — confirmado por `git blame`, não introduzido por nenhuma mudança
+desta migração.
+
+**Como foi achado:** ao corrigir `ING-03` (panic de rota `/login` duplicada), um teste que
+nunca tinha chance de rodar antes (`TestRF12_Integration`, no mesmo arquivo/pacote da função que
+panicava) passou a executar — e travou por 10 minutos até o timeout do próprio Go matar o
+binário com `panic: test timed out after 10m0s`. Reproduzido isolado (`go test -run
+TestRF12_Integration -timeout 15s`), com stack trace confirmando o self-deadlock exato em
+`sync.RWMutex.RLock` dentro de `GetCentralConnection`, chamado de dentro de
+`getAccountantLinkService` com o lock de escrita já preso.
+
+**Risco real:** isto não é só um problema de teste — é o mesmo caminho de código que o handler
+de produção (`AccountantLinkHandler`) usa. Se o primeiro uso real de qualquer rota de vínculo
+contábil (RF-12) acontecer antes de qualquer outra chamada já ter inicializado
+`accountantLinkService`, a requisição trava para sempre (sem timeout de HTTP configurado contra
+isso, hoje).
+
+Correção provável (pequena, mecânica): a função que já está com `m.mu.Lock()` preso não pode
+chamar o método público `GetCentralConnection()` (que tenta `RLock()` de novo) — extrair a
+lógica de "abrir ou reaproveitar a conexão central" para um helper privado que não adquire lock
+nenhum (assume que o chamador já o tem), e fazer tanto `GetCentralConnection()` (que adquire o
+lock) quanto `getAccountantLinkService()` (que já o tem) chamarem esse helper.
+
+Critério de aceite: `go test -run TestRF12_Integration -timeout 15s ./...` em `modules/ui_web`
+passa sem timeout; nenhum outro método de `SQLiteManager` com o mesmo padrão de "lock de escrita
++ chamada a método que tenta lock de leitura" (confirmar por leitura de todo `sqlite.go`, não só
+o caso achado).
+
+Estado (2026-12-12): ✅ corrigido, [PR #4](https://github.com/jeacarvalho/digna-workspace/pull/4)
+aberto, aguardando revisão a frio e merge. Confirmado por leitura de `sqlite.go` inteiro (413
+linhas): nenhum outro método tem o mesmo padrão — só `getAccountantLinkService` chamava um
+método público que readquire `m.mu`. Correção: corpo pós-lock de `GetCentralConnection`
+extraído para helper privado sem lock próprio (`openCentralConnectionLocked`), chamado por ambos
+os pontos. Teste novo `TestSQLiteManager_FirstAccountantLinkCallDoesNotDeadlock` prova o
+roundtrip com timeout explícito de 5s (falha em 5,00s sem o fix, passa em 0,11s com ele).
+
+Origem: achado da execução de `docs/contratos/ING-03.md`, 12/12/2026.
+
+---
+
+#### ING-07 | Teste `TestRF12_Integration/Testar_filtro_temporal` usa janela fixa de 2024 contra vínculo criado com `time.Now()`
+
+Marco: V1 | Situação: novo
+
+Objetivo: corrigir o subteste `Testar filtro temporal` de `TestRF12_Integration`
+(`modules/ui_web/e2e_rf12_accountant_link_test.go:296-332`). O subteste cria um vínculo
+contábil hoje (`CreateLink`, que internamente usa `StartDate = time.Now()`, ou seja 2026) e
+depois chama `GetValidEnterprisesForAccountant` consultando uma janela **fixa e hardcoded**
+de `2024-01-01` a `2024-12-31` (`e2e_rf12_accountant_link_test.go:298-299`). A query do
+repositório está correta — um vínculo com `start_date` em 2026 nunca pode satisfazer
+`start_date <= fim_de_2024`. A expectativa do próprio teste (de que o vínculo apareceria na
+lista) sempre esteve errada; nunca foi observado porque o `CreateLink` do subteste anterior,
+no mesmo `TestRF12_Integration`, travava no deadlock de `ING-06` antes de chegar aqui.
+
+Correção provável: trocar a janela fixa de 2024 por uma janela relativa a `time.Now()` (ex.
+`time.Now().AddDate(-1, 0, 0)` até `time.Now().AddDate(1, 0, 0)`), igual ao padrão já usado em
+outros testes do mesmo arquivo que evitam datas fixas (ex. `testEntityID` usa
+`time.Now().UnixNano()` para não colidir entre execuções).
+
+Critério de aceite: `go test -run TestRF12_Integration -v -timeout 15s ./...` em `modules/ui_web`
+passa 100%, incluindo o subteste `Testar_filtro_temporal`.
+
+Estado (2026-12-12): 📋 novo — descoberto pela correção de `ING-06`: o subteste nunca tinha
+chance de rodar antes (o deadlock sempre travava o teste anterior primeiro).
+
+Origem: achado da execução de `docs/contratos/ING-06.md`, 12/12/2026.
+
+---
+
 ### Épico GOV | Governança e autogestão
 
 > Nasce da avaliação do sistema feita com a skill `economia-solidaria-ideacao` (12/12/2026):
