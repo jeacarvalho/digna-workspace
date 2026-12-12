@@ -43,14 +43,15 @@ transversal de ajuda educativa (RF-30).
     `gitleaks/gitleaks-action@v2` roda em todo PR na CI. Achado é sempre **BLOQUEIO**, sem exceção
     (regra 11 abaixo).
   - Auditoria de dependências: `govulncheck ./...` por módulo (`golang.org/x/vuln/cmd/govulncheck
-    v1.1.4`). **Limite conhecido:** nesta estação de desenvolvimento, o Go base instalado é
-    `1.22.6` e `govulncheck` não segue o auto-switch de toolchain do `go.work`/`go.mod`
-    (`go 1.25.7`, desde `ING-02`) — falha local com "package requires newer Go version go1.25",
-    mesmo com `GOTOOLCHAIN` explícito. Na CI (`actions/setup-go@v5`, `go-version: 1.25.7`) isso
-    não ocorre, porque o `go` do runner já nasce na versão certa. Até alguém atualizar o Go base
-    desta estação (fora do escopo de `ING-00`/`ING-02` — é mudança de ambiente da máquina, não do
-    repositório), rodar `govulncheck` localmente exige usar o binário do toolchain correto
-    diretamente ou confiar no resultado da CI.
+    v1.1.4`). **Limite conhecido:** `govulncheck` não segue o auto-switch de toolchain do
+    `go.work`/`go.mod` (`go 1.26.12`, desde `ING-02`) do mesmo jeito que `go build`/`go test`
+    seguem — falha local com "package requires newer Go version go1.26" (mensagem atualizada em
+    12/12/2026 pela revisão a frio de `ING-02`; o `go` desta estação, via `GOTOOLCHAIN=auto`, já
+    é `1.26.12`, não mais `1.22.6` — o binário base da máquina não mudou, mas o toolchain em uso
+    sim). Na CI (`actions/setup-go@v5`, `go-version: 1.26.12`) isso não ocorre, porque o `go` do
+    runner já nasce na versão certa e `govulncheck` roda sem esse problema de carregamento. Até
+    descobrir uma versão de `govulncheck` compatível com esse cenário local, rodar `govulncheck`
+    aqui exige usar o binário do toolchain correto diretamente ou confiar no resultado da CI.
   - **`ING-02` (12/12/2026):** o primeiro run de `dependency-audit` encontrou 36 vulnerabilidades
     reais da biblioteca padrão do Go (`crypto/tls`, `crypto/x509`), causadas por `go.work`/
     `go.mod` fixarem `go 1.25.4`. Bump em duas etapas, as duas aprovadas explicitamente pelo

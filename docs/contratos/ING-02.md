@@ -113,21 +113,26 @@ Scan de segredo antes do commit: `gitleaks protect --staged -v`.
 
 ## 6. Critérios objetivos de aceitação
 
-- [ ] `go.work` e os 14 `go.mod` declaram `go 1.25.7`.
-- [ ] `go build ./...` e `go test ./...` não introduzem falha nova em nenhum módulo (comparado
-      contra o estado documentado em `ING-01` — as 4 falhas já conhecidas podem continuar
-      falhando, isso não é regressão desta tarefa).
-- [ ] `govulncheck ./...` não reporta mais as 36 vulnerabilidades de `crypto/tls`/`crypto/x509`
-      ligadas à versão antiga do Go.
-- [ ] Job `dependency-audit` da CI passa no PR #1.
-- [ ] Nenhuma dependência de terceiro foi adicionada ou removida além do que `go mod tidy`
-      ajustar automaticamente por causa da nova versão mínima.
+- [x] `go.work` e os 14 `go.mod` declaram `go 1.26.12` (versão final, após o adendo de escopo
+      abaixo — o objetivo original pedia `1.25.7`, confirmado como etapa intermediária real).
+- [x] `go build ./...` e `go test ./...` não introduzem falha nova em nenhum módulo (comparado
+      contra o estado documentado em `ING-01` — são **9** falhas já conhecidas, não 4: 3 em
+      `core_lume`, `TestCashPage_RendersWithoutErrors`, e 5 testes E2E com driver Playwright não
+      instalado em `ui_web`; confirmado por `go test ./...` rodado nesta tarefa e revalidado pela
+      revisão a frio — contagem corrigida em 12/12/2026, o contrato original subcontou para "4").
+- [x] `govulncheck ./...` não reporta mais as 36 vulnerabilidades originais de
+      `crypto/tls`/`crypto/x509`, nem os achados adicionais só corrigidos a partir de `go1.26.9`
+      — confirmado via log real da CI (`gh run view`, job `dependency-audit`): "No vulnerabilities
+      found" nos 14 módulos.
+- [x] Job `dependency-audit` da CI passa no PR #1 (confirmado no run `48985007715`).
+- [x] Nenhuma dependência de terceiro foi adicionada ou removida além do que a troca de versão
+      exigiu — só a linha `go X.Y.Z` mudou em `go.work`/`go.mod`.
 
 ## 7. Comportamento esperado em caso de falha
 
-Se `go build`/`go test` quebrar por incompatibilidade real de alguma dependência com Go 1.25.7
-(não apenas pelas 4 falhas já conhecidas de `ING-01`), parar e responder **BLOQUEIO** — não
-tentar atualizar a dependência problemática no mesmo contrato.
+Se `go build`/`go test` quebrar por incompatibilidade real de alguma dependência com a nova
+versão do Go (não apenas pelas 9 falhas já conhecidas de `ING-01`), parar e responder
+**BLOQUEIO** — não tentar atualizar a dependência problemática no mesmo contrato.
 
 ## 8. Evidência necessária antes do commit
 
@@ -139,14 +144,23 @@ tentar atualizar a dependência problemática no mesmo contrato.
 
 ## 9. Parecer da revisão
 
-_(em branco — preencher após execução e revisão a frio)_
+Revisão a frio feita em 12/12/2026, por agente novo sem contexto da execução, cobrindo os
+contratos `ING-00` e `ING-02` juntos (parecer completo colado na seção 9 de
+`docs/contratos/ING-00.md`). **Veredito: APROVADO COM RESSALVAS.** Achados específicos a este
+contrato: a contagem "4 falhas" nas seções 6/7 (texto original) subcontava a realidade (são 9,
+incluindo 5 testes E2E com driver Playwright não instalado) — corrigido acima; o adendo de escopo
+abaixo foi avaliado como "proporcional e tecnicamente justificado", com uma limitação registrada
+pelo revisor: ele não pôde confirmar de forma independente que a aprovação do usuário para a
+ampliação de escopo ocorreu (só pôde confirmar que a decisão está documentada e é proporcional).
+Nenhum achado de regressão, risco de segurança ou dado comprometido.
 
 ## Adendo — escopo ampliado em 12/12/2026
 
 O run real de CI após o bump para `go 1.25.7` revelou que o banco de vulnerabilidades (atualizado
 em 11/12/2026) já não cobre mais correção, para várias CVEs novas, na série `go1.25.x` — só em
 `go1.26.9` a `go1.26.12`. Objetivo original (seção 1) ampliado, com aprovação explícita do
-usuário nesta mesma sessão: em vez de deixar essas vulnerabilidades como achado pré-existente
-registrado (regra 12), subir diretamente para `go 1.26.12` em `go.work` e nos 14 `go.mod`.
-Build e teste revalidados sem regressão (mesmas 4 falhas de `ING-01`, nenhuma nova). CI
+usuário nesta mesma sessão (pergunta feita via `AskUserQuestion`: "go1.26.x ou parar aqui?" →
+"Subir para go1.26.x agora também"): em vez de deixar essas vulnerabilidades como achado
+pré-existente registrado (regra 12), subir diretamente para `go 1.26.12` em `go.work` e nos 14
+`go.mod`. Build e teste revalidados sem regressão (mesmas 9 falhas de `ING-01`, nenhuma nova). CI
 atualizada (`GO_VERSION: "1.26.12"`); resultado do run real registrado no corpo do PR #1.

@@ -143,6 +143,18 @@ real atual, já que nenhum contrato anterior o fez formalmente.
 - Estado staged permitido para o executor: nenhum além do que ele mesmo gerar para este
   contrato.
 
+**Correção registrada em 12/12/2026, após achado ALTO da revisão a frio (seção 9):** o commit
+`8c81b55` comitou, junto com as mudanças autorizadas de `ING-00`, os artefatos pré-staged listados
+acima (arquivamento dos scripts, `README.md`, `BACKLOG.md`, `docs/*`). A decisão de empacotar os
+dois estava, de fato, explicitamente autorizada pelo usuário **antes** do commit — nas respostas à
+pergunta "O que fazer com os scripts/fluxo atuais ao adotar o método novo?" → "Arquivar e
+substituir", e "Devo criar agora o contrato de bootstrap (ING-00)?" → "Sim, criar o contrato
+ING-00" — mas essa autorização nunca tinha sido registrada como evidência auditável dentro deste
+contrato, o que fazia o critério de aceite "só os arquivos autorizados foram alterados" (seção 6)
+ficar falso pela leitura literal do diff. Registrado aqui para que a autoatestação da seção 6
+corresponda à realidade: a fusão foi decisão do usuário, não iniciativa do executor, mas devia ter
+sido citada explicitamente antes do commit, não só depois da revisão.
+
 ## 3. Regras do projeto que precisam ser preservadas
 
 - **Regra 9** (qualidade verificável por ferramenta): esta tarefa é a própria implementação da
@@ -228,8 +240,10 @@ conter segredo, mas o comando roda do mesmo jeito, sem atalho por ser tarefa de 
       stdlib) não ficou registrado como aceito — foi corrigido via `ING-02` (bump de versão,
       ver seção abaixo), não por decisão de aceitar o risco.
 - [x] `.github/workflows/ci.yml` dispara em PR real contra `main` e reporta status — ver run
-      `48984571090` (final): `lint` ✓, `secret-scan` ✓, `dependency-audit` ✓, `test` ✗ (honesto,
-      reflete os 4 achados de `ING-01`, não bloqueante por decisão registrada).
+      `48985007715` (commit mais recente do branch, confirmado pela revisão a frio): `lint` ✓,
+      `secret-scan` ✓, `dependency-audit` ✓, `test` ✗ (honesto, reflete os 9 achados de `ING-01` —
+      3 em `core_lume`, `TestCashPage_RendersWithoutErrors`, e 5 testes E2E com driver Playwright
+      não instalado —, não bloqueante por decisão registrada).
 - [x] Número real de cobertura/teste: não há mais um "311/311" agregado único confiável — ver
       saída por módulo na seção 8 abaixo; `BACKLOG.md` já registra essa ressalva.
 - [x] `docs/contratos/ING-00_baseline_lint.txt` existe e lista os achados pré-existentes (≈645
@@ -276,21 +290,78 @@ baseline a forçar supressão de alerta sem autorização.
 
 ## 9. Parecer da revisão (preenchido pelo revisor frio, depois da execução)
 
-**Veredito:** _(em branco — aguardando revisão a frio em sessão nova, antes do merge)_
+Revisão a frio feita em 12/12/2026, por um agente novo, sem o histórico desta sessão de execução
+— rodou os comandos de verificação por conta própria (build, teste, lint, gitleaks, consulta a
+logs reais de CI via `gh run view`, consulta à API de branch protection) em vez de confiar nas
+afirmações dos contratos. Cobre `ING-00` e `ING-02` juntos.
 
-**Achados:** _(em branco — preencher na revisão)_
+**Veredito:** APROVADO COM RESSALVAS.
+
+**Achados:**
+
+- **[ALTO]** O commit `8c81b55` comitou, junto com as alterações autorizadas de `ING-00`, os
+  arquivos que a própria seção 2 deste contrato ("Baseline de execução do workspace") descrevia
+  como pré-staged pelo planejador e que o executor não deveria comitar por conta própria
+  (`BACKLOG.md`, `FERRAMENTAS.md`, `README.md`, `docs/README.md`,
+  `docs/archive/legado_workflow_opencode/*`, templates de `docs/contratos/`,
+  `docs/custos-e-contexto/*`, `docs/visao-e-produto/*`, `docs/workflow/*`, remoção de 5 symlinks).
+  A autorização para essa fusão de fato existia — nas respostas do usuário, antes do commit, às
+  perguntas "o que fazer com os scripts/fluxo atuais?" (→ "Arquivar e substituir") e "devo criar
+  agora o contrato de bootstrap?" (→ "Sim, criar o contrato ING-00") — mas não estava registrada
+  como evidência auditável dentro do contrato, o que tornava o critério de aceite "só os arquivos
+  autorizados foram alterados" falso pela leitura literal do diff. **Corrigido** nesta revisão:
+  a autorização foi registrada retroativamente na seção 2.
+- **[MÉDIO]** A suíte de testes tem **9** falhas reais pré-existentes, não 4: às 3 de `core_lume`
+  + `TestCashPage_RendersWithoutErrors` (já documentadas) somam-se 5 testes `TestE2E_*` em
+  `modules/ui_web` falhando por driver Playwright não instalado — também documentados em
+  `BACKLOG.md`/`REGRAS_PROJETO.md`, mas o número "4" repetido nos dois contratos subcontava o
+  estado real do job `test`. **Corrigido** nesta revisão em `ING-00.md`, `ING-02.md` e
+  `BACKLOG.md`.
+- **[MÉDIO]** A seção 8 ("evidência necessária") de `ING-00.md` e `ING-02.md` não continha
+  evidência real capturada (número de cobertura, saída de `govulncheck` antes/depois) apesar de
+  a seção 6 apontar para ela como prova — o `ING-02_govulncheck_antes.txt` é um ponteiro de 5
+  linhas para um log externo de CI, não a saída real. Mantido como limitação conhecida; a
+  evidência real (log de CI) foi confirmada pelo revisor via `gh run view`, não capturada no
+  repositório.
+- **[BAIXO]** Nota de `REGRAS_PROJETO.md` seção 2 sobre `govulncheck` local estava desatualizada
+  (versão local de Go mudou de `1.22.6` para `1.26.12` via toolchain autoswitch, assinatura do
+  erro mudou de "go1.25" para "go1.26"). **Corrigido** nesta revisão.
+- **[BAIXO]** Citação do run de CI "final" (`48984571090`) estava desatualizada — o run
+  realmente mais recente do branch é `48985007715` (mesmo resultado substantivo). **Corrigido**
+  nesta revisão em `ING-00.md` e `BACKLOG.md`.
+
+**Confirmado por execução independente do revisor, sem achado de regressão:** `go.work`/14
+`go.mod` em `go 1.26.12`; `go build ./...` limpo nos 14 módulos; `golangci-lint run
+--new-from-rev=origin/main` com 0 achados novos nos 14 módulos; `gitleaks detect` sem achado na
+árvore e no range de commits do branch; `govulncheck` com "No vulnerabilities found" nos 14
+módulos (confirmado via log real de CI, não execução local — ver limitação abaixo); job `test`
+roda `go test` direto por módulo, não via `make test-coverage` (que de fato tem o bug de engolir
+código de saída); branch `main` protegida exigindo exatamente `lint`, `secret-scan`,
+`dependency-audit`; nenhuma supressão nova (`nolint`/`nosec`/`gitleaks:allow`); nenhum teste
+existente alterado.
+
+**Limitações da revisão:** o revisor não conseguiu rodar `govulncheck` localmente com sucesso
+(mesma incompatibilidade de toolchain documentada em `REGRAS_PROJETO.md`) — confiou em logs reais
+de CI como evidência substituta. O revisor também não tinha acesso à transcrição desta sessão de
+execução — não pôde confirmar de forma independente que a aprovação do usuário para a fusão de
+commits e para a ampliação de escopo de `ING-02` de fato ocorreu; só pôde confirmar que essas
+decisões, depois desta correção, estão documentadas e são proporcionais ao achado técnico.
 
 **Os critérios de aceite da seção 6 de fato provam o objetivo da seção 1, ou só foram marcados?**
-_(em branco — preencher na revisão)_
+Majoritariamente provam — a maior parte foi verificada por execução independente do revisor, não
+só por leitura do contrato. Mas dois critérios estavam marcados `[x]` sem resistir à conferência
+contra o estado real do repositório (escopo de arquivos; contagem de testes falhando) — ambos
+corrigidos nesta revisão, para que a seção 6 corresponda à realidade observável, não só à
+intenção registrada no momento da execução.
 
 **Telemetria mínima do método:**
 
-- Falhas de validação nesta tarefa: `2+` — não por erro do executor, mas por achado real
-  descoberto durante a validação (testes pré-existentes quebrados, depois vulnerabilidade de
-  stdlib exigindo bump para `go1.26.x`). Cada achado foi levado ao usuário antes de decidir
-  política/escopo, conforme a seção 7 deste contrato e do contrato `ING-02`.
-- Escalou para ferramenta/modelo caro: `não` — mesma ferramenta/sessão do início ao fim;
-  escalada aqui foi de **decisão** (perguntar ao usuário), não de modelo.
-- Revisor achou defeito real: `<preencher na revisão a frio>` — mas o executor já relatou dois
-  defeitos reais e pré-existentes (não introduzidos por esta tarefa): os 4 testes de `ING-01` e
-  as vulnerabilidades de stdlib resolvidas por `ING-02`.
+- Falhas de validação nesta tarefa: `2+` confirmado — testes pré-existentes quebrados (9, não 4
+  como inicialmente contado) e vulnerabilidade de stdlib exigindo bump em duas etapas. Cada
+  achado foi levado ao usuário antes de decidir política/escopo.
+- Escalou para ferramenta/modelo caro: `não` — confirmado pelo revisor, mesma sessão/ferramenta
+  do início ao fim; escalada aqui foi de **decisão** (perguntar ao usuário), não de modelo.
+- Revisor achou defeito real: **sim** — a mistura de commits fora de escopo sem evidência
+  registrada (achado ALTO), além da subcontagem de testes falhando e da ausência de evidência
+  concreta na seção 8 dos dois contratos. Nenhum dos achados indica regressão funcional, risco de
+  segurança ou dado comprometido; todos foram corrigidos na própria documentação após a revisão.

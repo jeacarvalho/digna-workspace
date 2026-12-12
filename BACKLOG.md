@@ -37,13 +37,20 @@ PR) existem, estão documentados em `REGRAS_PROJETO.md` seção 2, e rodam com s
 estado atual do repositório sem relaxar nenhum teste existente.
 
 Estado (2026-12-12): ✅ executado em [PR #1](https://github.com/jeacarvalho/digna-workspace/pull/1)
-(branch `feat/metodo-ia-dev-bootstrap-ing-00`). CI real (run `48984571090`): `lint` ✓,
-`secret-scan` ✓, `dependency-audit` ✓, `test` ✗ honesto (achados de `ING-01`, não bloqueante).
-Branch `main` protegida via API do GitHub, exigindo `lint`+`secret-scan`+`dependency-audit`.
-Durante a execução, dois achados reais levaram a decisões do usuário, registradas como itens
-próprios: `ING-01` (4 testes pré-existentes quebrados) e `ING-02` (vulnerabilidades de stdlib,
-resolvidas com bump de `go1.25.4` para `go1.26.12`). Falta: revisão a frio (seção 9 do contrato)
-e merge.
+(branch `feat/metodo-ia-dev-bootstrap-ing-00`). CI real (run `48985007715`, o mais recente do
+branch): `lint` ✓, `secret-scan` ✓, `dependency-audit` ✓, `test` ✗ honesto (achados de `ING-01`,
+não bloqueante). Branch `main` protegida via API do GitHub, exigindo
+`lint`+`secret-scan`+`dependency-audit`. Durante a execução, dois achados reais levaram a
+decisões do usuário, registradas como itens próprios: `ING-01` (9 testes pré-existentes
+quebrados — 3 em `core_lume`, `TestCashPage_RendersWithoutErrors`, 5 E2E por driver Playwright
+não instalado; contagem corrigida em 12/12/2026 após a revisão a frio apontar que o contrato
+original citava só "4") e `ING-02` (vulnerabilidades de stdlib, resolvidas com bump de
+`go1.25.4` para `go1.26.12`). Revisão a frio concluída em 12/12/2026: **APROVADO COM RESSALVAS**
+(parecer completo em `docs/contratos/ING-00.md` seção 9). Achado mais relevante: o commit
+`8c81b55` misturou, sem registro de evidência, as mudanças pré-staged pelo planejador com as
+autorizadas por `ING-00` — a autorização em si existia (respostas do usuário antes do commit),
+só não estava documentada dentro do contrato; corrigido retroativamente no próprio contrato.
+Falta: merge do PR.
 
 Decisões pendentes: nenhuma — falta só revisão a frio e merge do PR #1.
 
@@ -107,7 +114,10 @@ vulnerabilidades originais). O run real de CI revelou que o banco de vulnerabili
 em 11/12/2026) já tem correções novas só disponíveis em `go1.26.9`+ — a série `1.25.x` não recebe
 mais backport delas. Segunda etapa, aprovada explicitamente pelo usuário na mesma sessão:
 `go 1.25.7` → `go 1.26.12`. Build e teste revalidados nas duas etapas, sem regressão (as mesmas
-4 falhas de `ING-01`, nenhuma nova). `dependency-audit` passa a ser check obrigatório da branch
+9 falhas pré-existentes já catalogadas em `ING-01` — contagem corrigida em 12/12/2026 pela
+revisão a frio: o texto original deste item dizia "4", contando só os 3 testes de `core_lume` +
+`TestCashPage_RendersWithoutErrors`, sem somar os 5 testes E2E de driver Playwright não
+instalado, também pré-existentes). `dependency-audit` passa a ser check obrigatório da branch
 protegida. Contrato e adendo de escopo em `docs/contratos/ING-02.md`.
 
 Origem: descoberta durante a execução de `ING-00`; decisão do usuário em 12/12/2026 de corrigir
