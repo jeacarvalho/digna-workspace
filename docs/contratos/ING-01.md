@@ -9,7 +9,8 @@
 **Identificador da tarefa:** `ING-01`
 
 **Status do contrato:** `executado` — aprovado e executado em 12/12/2026 (PR #2, branch
-`fix/ing-01-testes-pre-existentes`); aguardando revisão a frio e merge.
+`fix/ing-01-testes-pre-existentes`); revisão a frio concluída (seção 9, APROVADO COM RESSALVAS);
+aguardando merge.
 
 **Executor escolhido:** esta mesma sessão interativa (Claude Code, Sonnet 5.5). Desvio
 explícito da regra de menor custo (`FERRAMENTAS.md`, princípio 2) — perguntado ao usuário
@@ -178,9 +179,12 @@ Scan de segredo antes do commit: `gitleaks protect --staged -v`.
       `go test` é invocado (`t.Chdir("../..")` fixa o `cwd` dentro do próprio teste, desfeito
       automaticamente pelo `testing` ao final).
 - [x] `go test ./...` em `modules/core_lume` e `modules/ui_web` (e revalidado nos 14 módulos) não
-      apresenta nenhuma falha nova além dos 5 testes E2E já conhecidos e fora de escopo.
+      apresenta nenhuma falha nova — o grupo de testes E2E em `ui_web` (fora de escopo) continua
+      exatamente como estava em `main`, nenhuma diferença introduzida por esta tarefa (ver
+      caracterização corrigida na seção 8, depois da revisão a frio).
 - [x] Nenhum arquivo de produção foi alterado — `git diff --stat` confirma só os 4 arquivos de
-      teste + `docs/contratos/ING-01.md` + `BACKLOG.md`.
+      teste + `docs/contratos/ING-01.md` + `BACKLOG.md` + a nota pontual autorizada em
+      `REGRAS_PROJETO.md` (seção 2) — 7 arquivos, não 6 (contagem corrigida pela revisão a frio).
 - [x] `golangci-lint run --new-from-rev=origin/main` em `core_lume` e `ui_web` — 0 achados novos.
 - [x] `gitleaks protect --staged -v` — sem achado.
 - [x] Nenhum teste foi removido, pulado ou enfraquecido — os 4 continuam testando exatamente o
@@ -201,24 +205,93 @@ antes de seguir — não "ajustar" um segundo teste de passagem para fazer o CI 
 
 - **Antes** (branch `main`, `6a4fedf`): `go test ./...` falhava em 3 testes de `core_lume`
   (`TestInitialHelpTopics`, `TestMockHelpRepository_SeedTopics`, `TestHelpService_Initialize`) e
-  1 de `ui_web/internal/handler` (`TestCashPage_RendersWithoutErrors`), além dos 5 E2E (já
-  conhecidos, fora de escopo).
+  1 de `ui_web/internal/handler` (`TestCashPage_RendersWithoutErrors`), além do grupo de testes
+  E2E em `ui_web` (já conhecido, fora de escopo).
 - **Depois** (branch `fix/ing-01-testes-pre-existentes`, commit `ab4524c`): `go test ./...` limpo
-  em `core_lume` (3/3 pacotes `ok`) e em `ui_web/internal/handler` (`ok`); único grupo que
-  continua falhando em `ui_web` são os 5 E2E, inalterados.
-- `git diff --stat` confirma só 6 arquivos: os 4 testes corrigidos, `docs/contratos/ING-01.md` e
-  `BACKLOG.md` — nenhum arquivo de produção.
+  em `core_lume` (3/3 pacotes `ok`) e em `ui_web/internal/handler` (`ok`); o grupo E2E em `ui_web`
+  continua exatamente como estava, sem nenhuma diferença introduzida por esta tarefa.
+- `git diff --stat` confirma 7 arquivos: os 4 testes corrigidos, `docs/contratos/ING-01.md`,
+  `BACKLOG.md` e a nota pontual em `REGRAS_PROJETO.md` (autorizada pela seção 2) — nenhum arquivo
+  de produção. **Correção pós-revisão:** a seção 6 original citava "6 arquivos"; o diff real tem
+  7 — a alteração em si sempre esteve autorizada, só a contagem estava errada.
 - PR real: [#2](https://github.com/jeacarvalho/digna-workspace/pull/2). Run de CI
-  `48987760434`: `lint` ✓, `secret-scan` ✓, `dependency-audit` ✓, `test` ✗ — confirmado, por
-  leitura do log, que a única causa da falha são os 5 `TestE2E_*` já conhecidos, nenhuma
-  diferente.
+  `48987760434`/`48988156104`: `lint` ✓, `secret-scan` ✓, `dependency-audit` ✓, `test` ✗.
+  **Correção pós-revisão (achado de severidade média da revisão a frio):** a afirmação original
+  aqui — "única causa da falha são os 5 `TestE2E_*` já conhecidos, por driver ausente" — estava
+  imprecisa. O grupo E2E de `ui_web` tem 8 funções `TestE2E_*`, não 5: 1 `SKIP`
+  (`TestE2E_Browser_Minimal`); 1 **panic real e pré-existente**, não relacionado a driver — conflito
+  de registro de rota `/login` entre `e2e_rf12_accountant_link_test.go:65` e
+  `internal/handler/auth_handler.go:166` —, que aborta o binário de teste do pacote e impede que
+  `TestE2E_Simplificado` e `TestE2E_FluxoCompleto_Validador` sequer rodem; e só os 4 restantes
+  falham de fato por driver Playwright ausente. O revisor confirmou, reproduzindo em worktree
+  limpo a partir de `main` (`6a4fedf`), que esse panic já existia **antes** de `ING-01` — não é
+  regressão desta tarefa. Registrado como item novo de backlog, `ING-03` (ver `BACKLOG.md`).
 - Parecer da revisão a frio: seção 9 abaixo.
 
 Depois de concluído: atualizada a ressalva de `REGRAS_PROJETO.md` seção 2 e o estado de `ING-01`
 em `BACKLOG.md`. Ainda pendente, fora deste contrato: decisão do usuário sobre promover `test` a
-check obrigatório da branch protegida (os 5 E2E continuam sem solução, então promover agora
+check obrigatório da branch protegida (o grupo E2E continua sem solução — e agora sabemos que não
+é só o driver, ver `ING-03` —, então promover agora
 bloquearia todo PR por causa deles).
 
 ## 9. Parecer da revisão
 
-_(em branco — preencher após revisão a frio)_
+Revisão a frio feita em 12/12/2026, por um agente novo, sem o histórico desta sessão de
+execução — rodou os comandos por conta própria em dois `git worktree` temporários (um na branch
+da tarefa, outro em `main`, para isolar regressão), sem depender das afirmações do contrato.
+
+**Veredito:** APROVADO COM RESSALVAS.
+
+**Achados:**
+
+- **[BAIXA]** A seção 6 (critério de aceite) e a seção 8 (evidência) originais citavam "6
+  arquivos" alterados; o diff real (`git diff main...fix/ing-01-testes-pre-existentes --stat`)
+  tem 7 — faltava contar a nota pontual em `REGRAS_PROJETO.md`. A alteração em si sempre esteve
+  autorizada pela seção 2 do próprio contrato; era só a contagem que estava errada. **Corrigido**
+  nesta revisão.
+- **[MÉDIA]** A seção 8 original afirmava que "a única causa da falha [no job `test`] são os 5
+  `TestE2E_*` já conhecidos, por driver ausente" — impreciso. O grupo E2E de `modules/ui_web` tem
+  **8** funções `TestE2E_*`, não 5: 1 `SKIP` (`TestE2E_Browser_Minimal`); 1 **panic real e
+  pré-existente** — conflito de registro de rota `/login` entre
+  `e2e_rf12_accountant_link_test.go:65` e `internal/handler/auth_handler.go:166` (não
+  "driver ausente") — que aborta o binário de teste do pacote e impede que
+  `TestE2E_Simplificado` e `TestE2E_FluxoCompleto_Validador` sequer executem; e só os 4 restantes
+  falham de fato por driver Playwright ausente. O revisor confirmou, reproduzindo em worktree
+  limpo a partir de `main` (`6a4fedf`), que esse panic já existia antes de `ING-01` — **não é
+  regressão desta tarefa**, é um bug pré-existente que o contrato caracterizou incorretamente.
+  **Corrigido** nesta revisão (texto da seção 8) e **registrado** como item novo de backlog
+  (`ING-03`, ver `BACKLOG.md`), para que não se presuma, no futuro, que "só falta instalar o
+  driver" para a suíte E2E passar.
+
+**Confirmado por execução independente do revisor, sem achado de regressão:** os 4 testes-alvo
+passam (`core_lume` 3/3 pacotes `ok`; `TestCashPage_RendersWithoutErrors` isolado também passa);
+as correções são honestas — nenhum `t.Skip`, nenhuma asserção esvaziada; `len(domain.
+InitialHelpTopics)` é um oráculo válido (não circular) em `help_repository_test.go`/
+`help_service_test.go`, confirmado lendo `help_repository.go:282-297` e `help_service.go:132-142`
+(ambos de fato iteram sobre `domain.InitialHelpTopics`); `t.Chdir` é seguro neste pacote (sem
+`t.Parallel()` em uso); `golangci-lint` com 0 achados novos em `core_lume`/`ui_web`; `gitleaks`
+sem achado; nenhum arquivo de produção alterado; branch protection de `main` inalterada
+(`lint`+`secret-scan`+`dependency-audit`, sem `test`).
+
+**Limitação da revisão:** não reexecutou `go test ./...` nos 14 módulos completos — validou em
+profundidade só os 2 módulos tocados pelo diff (`core_lume`, `ui_web`), que é onde qualquer
+regressão poderia aparecer.
+
+**Os critérios de aceite da seção 6 de fato provam o objetivo da seção 1, ou só foram marcados?**
+Provam, para o núcleo da tarefa — cada um foi reverificado por execução independente do revisor,
+não só por leitura. A única ressalva é que a evidência que sustentava o critério "nenhuma falha
+nova nos E2E" caracterizava errado a causa real (achado de severidade média acima); o critério em
+si permanece verdadeiro — nenhuma falha nova foi introduzida —, só a descrição da causa estava
+incompleta.
+
+**Telemetria mínima do método:**
+
+- Falhas de validação nesta tarefa: `1` confirmada pelo revisor — evidência da seção 8 sobre a
+  causa das falhas em `ui_web` estava factualmente incorreta (contagem e natureza das falhas
+  E2E).
+- Escalou para ferramenta/modelo caro: `não` — revisão concluída com ferramentas locais (`go
+  test`, `golangci-lint`, `gitleaks`, `gh`) e dois worktrees temporários.
+- Revisor achou defeito real: **sim** — um bug real pré-existente (panic de rota `/login`
+  duplicada) não descrito corretamente pelo executor, além da contagem de arquivos imprecisa na
+  seção 6. Nenhum achado indica regressão, risco de segurança ou dado comprometido; o trabalho
+  central da tarefa (corrigir os 4 testes) está correto e foi verificado de forma independente.

@@ -32,10 +32,15 @@ transversal de ajuda educativa (RF-30).
     antes de `ING-00` (3 por asserção desatualizada do número de tópicos de ajuda, corrigidas
     usando `domain.InitialHelpTopics` como oráculo; 1 por dependência de `cwd` em
     `TestCashPage_RendersWithoutErrors`, corrigida com `t.Chdir` só dentro do teste) foram
-    corrigidos, sem tocar código de produção — ver `docs/contratos/ING-01.md`. **Ressalva restante:**
-    5 testes E2E (Playwright) continuam falhando por driver não instalado nesta estação
-    (`please install the driver (v1.57.0) first`) — fora do escopo de `ING-01`, pré-requisito de
-    ambiente, não bug de código. A CI reporta o resultado real do job `test`, mas ele **ainda não
+    corrigidos, sem tocar código de produção — ver `docs/contratos/ING-01.md`. **Ressalva
+    restante:** o grupo de testes E2E em `modules/ui_web` continua sem passar, por duas causas
+    distintas (corrigida a caracterização imprecisa que a revisão a frio de `ING-01` apontou):
+    4 testes por driver Playwright não instalado nesta estação (`please install the driver
+    (v1.57.0) first`); 1 teste (`TestE2E_Browser_Minimal`) pulado (`SKIP`); e um **panic real e
+    pré-existente** — conflito de registro de rota `/login` entre dois arquivos — que aborta o
+    binário de teste e impede mais 2 testes de sequer rodar (`BACKLOG.md`, item `ING-03`;
+    instalar o driver Playwright **não** resolve esse panic). A CI reporta o resultado real do
+    job `test`, mas ele **ainda não
     é check obrigatório** da branch protegida — promovê-lo é decisão separada, pendente.
   - Lint/análise estática: `golangci-lint run --new-from-rev=origin/main -c .golangci.yml ./...`,
     por módulo (config na raiz: `gocyclo` min-complexity 15, `funlen` 80 linhas/60 statements,
