@@ -1,6 +1,6 @@
 module github.com/providentia/digna/reporting
 
-go 1.25.7
+go 1.26.12
 
 require github.com/providentia/digna/lifecycle v0.0.0
 

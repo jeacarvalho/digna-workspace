@@ -140,3 +140,13 @@ tentar atualizar a dependência problemática no mesmo contrato.
 ## 9. Parecer da revisão
 
 _(em branco — preencher após execução e revisão a frio)_
+
+## Adendo — escopo ampliado em 12/12/2026
+
+O run real de CI após o bump para `go 1.25.7` revelou que o banco de vulnerabilidades (atualizado
+em 11/12/2026) já não cobre mais correção, para várias CVEs novas, na série `go1.25.x` — só em
+`go1.26.9` a `go1.26.12`. Objetivo original (seção 1) ampliado, com aprovação explícita do
+usuário nesta mesma sessão: em vez de deixar essas vulnerabilidades como achado pré-existente
+registrado (regra 12), subir diretamente para `go 1.26.12` em `go.work` e nos 14 `go.mod`.
+Build e teste revalidados sem regressão (mesmas 4 falhas de `ING-01`, nenhuma nova). CI
+atualizada (`GO_VERSION: "1.26.12"`); resultado do run real registrado no corpo do PR #1.

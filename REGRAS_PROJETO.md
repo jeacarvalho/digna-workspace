@@ -53,8 +53,11 @@ transversal de ajuda educativa (RF-30).
     diretamente ou confiar no resultado da CI.
   - **`ING-02` (12/12/2026):** o primeiro run de `dependency-audit` encontrou 36 vulnerabilidades
     reais da biblioteca padrão do Go (`crypto/tls`, `crypto/x509`), causadas por `go.work`/
-    `go.mod` fixarem `go 1.25.4` — corrigidas em `go 1.25.7`. Decisão do responsável do projeto:
-    corrigir a causa (bump de versão) em vez de só registrar o risco. Com isso,
+    `go.mod` fixarem `go 1.25.4`. Bump em duas etapas, as duas aprovadas explicitamente pelo
+    responsável do projeto: `1.25.4` → `1.25.7` resolveu as 36 originais; o run real de CI então
+    revelou achados novos (banco de vulnerabilidades atualizado em 11/12/2026) só corrigidos a
+    partir de `go1.26.9` — a série `1.25.x` não recebe mais esse backport —, levando à segunda
+    etapa, `1.25.7` → `go 1.26.12`. **Versão vigente do projeto: `go 1.26.12`.** Com isso,
     `dependency-audit` passa a ser check obrigatório da branch protegida desde já, junto com
     `lint` e `secret-scan` — só `test` continua fora da lista obrigatória, por causa de `ING-01`.
   - E2E: `./scripts/dev/validate_e2e.sh --basic --headless` (fluxo de 7 passos: login → estoque →

@@ -1,6 +1,6 @@
 module github.com/providentia/digna/integration_test
 
-go 1.25.7
+go 1.26.12
 
 require (
 	digna/accountant_dashboard v0.0.0

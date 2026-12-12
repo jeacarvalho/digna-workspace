@@ -1,6 +1,6 @@
 module github.com/providentia/digna/ui_web
 
-go 1.25.7
+go 1.26.12
 
 require (
 	github.com/providentia/digna/budget v0.0.0

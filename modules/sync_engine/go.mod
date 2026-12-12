@@ -1,6 +1,6 @@
 module github.com/providentia/digna/sync_engine
 
-go 1.25.7
+go 1.26.12
 
 require (
 	github.com/providentia/digna/lifecycle v0.0.0

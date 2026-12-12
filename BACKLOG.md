@@ -80,7 +80,7 @@ Origem: descoberta durante a execução de `ING-00` (metodologia "diante de comp
 inesperado", `TEMPLATE_CONTRATO_TAREFA.md` seção 7); decisão de política registrada com o
 usuário em 12/12/2026.
 
-#### ING-02 | Atualizar toolchain Go (1.25.4 → 1.25.7) — corrige 36 CVEs de crypto/tls e crypto/x509
+#### ING-02 | Atualizar toolchain Go (1.25.4 → 1.26.12) — corrige CVEs de stdlib (crypto/tls, crypto/x509, net/http)
 
 Marco: V1 | Situação: concluído
 
@@ -88,10 +88,13 @@ Objetivo: eliminar vulnerabilidades reais da biblioteca padrão do Go, descobert
 run do job `dependency-audit` (PR #1) — não uma dependência de terceiro, a própria stdlib
 (`crypto/tls`, `crypto/x509`) na versão `go 1.25.4` fixada em `go.work` e nos 14 `go.mod`.
 
-Estado (2026-12-12): ✅ `go.work` e os 14 `go.mod` atualizados para `go 1.25.7`; build e teste
-confirmados sem regressão (as mesmas 4 falhas de `ING-01`, nenhuma nova); `govulncheck` limpo via
-CI (`actions/setup-go@v5` com `go-version: 1.25.7`). `dependency-audit` passa a ser check
-obrigatório da branch protegida. Contrato completo em `docs/contratos/ING-02.md`.
+Estado (2026-12-12): ✅ bump em duas etapas. Primeiro `go 1.25.4` → `go 1.25.7` (resolveu as 36
+vulnerabilidades originais). O run real de CI revelou que o banco de vulnerabilidades (atualizado
+em 11/12/2026) já tem correções novas só disponíveis em `go1.26.9`+ — a série `1.25.x` não recebe
+mais backport delas. Segunda etapa, aprovada explicitamente pelo usuário na mesma sessão:
+`go 1.25.7` → `go 1.26.12`. Build e teste revalidados nas duas etapas, sem regressão (as mesmas
+4 falhas de `ING-01`, nenhuma nova). `dependency-audit` passa a ser check obrigatório da branch
+protegida. Contrato e adendo de escopo em `docs/contratos/ING-02.md`.
 
 Origem: descoberta durante a execução de `ING-00`; decisão do usuário em 12/12/2026 de corrigir
 a causa imediatamente, em vez de só registrar o risco.
