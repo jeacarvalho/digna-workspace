@@ -61,8 +61,9 @@ func TestE2E_RF12_AccountantLink(t *testing.T) {
 	accountantLinkHandler.RegisterRoutes(mux)
 	accountantHandler.RegisterRoutes(mux)
 
-	// Adicionar rota de login mock para testes
-	mux.HandleFunc("/login", func(w http.ResponseWriter, r *http.Request) {
+	// Adicionar rota de login mock para testes (caminho próprio para não colidir
+	// com "/login" real registrado por authHandler.RegisterRoutes acima)
+	mux.HandleFunc("/e2e-mock-login", func(w http.ResponseWriter, r *http.Request) {
 		// Mock login - definir cookies de sessão
 		http.SetCookie(w, &http.Cookie{
 			Name:  "entity_id",
@@ -108,7 +109,7 @@ func TestE2E_RF12_AccountantLink(t *testing.T) {
 	// Teste 1: Acessar página de gerenciamento de vínculos
 	t.Run("Acessar página de vínculos", func(t *testing.T) {
 		// Fazer login mock
-		_, err = page.Goto(server.URL + "/login")
+		_, err = page.Goto(server.URL + "/e2e-mock-login")
 		if err != nil {
 			t.Fatalf("Failed to navigate to login: %v", err)
 		}
@@ -142,7 +143,7 @@ func TestE2E_RF12_AccountantLink(t *testing.T) {
 	t.Run("Criar vínculo contábil", func(t *testing.T) {
 		// Verificar se podemos criar um vínculo
 		// Primeiro, precisamos garantir que estamos logados como empreendimento
-		_, err = page.Goto(server.URL + "/login")
+		_, err = page.Goto(server.URL + "/e2e-mock-login")
 		if err != nil {
 			t.Fatalf("Failed to navigate to login: %v", err)
 		}
