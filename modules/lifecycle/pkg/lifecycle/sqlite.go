@@ -142,6 +142,15 @@ func (m *SQLiteManager) GetCentralConnection() (*sql.DB, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
+	return m.openCentralConnectionLocked()
+}
+
+// openCentralConnectionLocked opens (or returns) the central database connection.
+// The caller MUST already hold m.mu (in practice for writing); this method acquires
+// no lock itself, so it can be reused by getAccountantLinkService, which already
+// holds m.mu.Lock — calling the public GetCentralConnection from there would
+// self-deadlock on the non-reentrant sync.RWMutex (ING-06).
+func (m *SQLiteManager) openCentralConnectionLocked() (*sql.DB, error) {
 	if m.centralDB != nil {
 		return m.centralDB, nil
 	}
@@ -276,8 +285,9 @@ func (m *SQLiteManager) getAccountantLinkService() (*service.AccountantLinkServi
 		return m.accountantLinkService, nil
 	}
 
-	// Get central database connection
-	db, err := m.GetCentralConnection()
+	// Get central database connection (m.mu is already held for writing here;
+	// calling the public GetCentralConnection would self-deadlock — ING-06)
+	db, err := m.openCentralConnectionLocked()
 	if err != nil {
 		return nil, fmt.Errorf("failed to get central database connection: %w", err)
 	}
