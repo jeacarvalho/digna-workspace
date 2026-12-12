@@ -65,6 +65,14 @@ E2E (Playwright) falham com `please install the driver (v1.57.0) first` — pré
 ambiente (driver nunca instalado neste clone), não bug de código; resolver com
 `scripts/dev/setup_test_env.sh` ou instalação direta do driver, não com mudança de teste.
 
+**Achado adicional (mesma investigação):** o target `make test-coverage` engole o código de
+saída de cada módulo (`go test ... | grep ... || true`) — a pipeline nunca falha, mesmo com teste
+quebrado. Isso significa que `make test-coverage` sempre "passa" independente do resultado real;
+quem confiar nele localmente para validar uma tarefa está sendo enganado. `ci.yml` já contorna
+isso rodando `go test` direto, sem o Makefile, no job `test` — mas o target em si continua
+quebrado para quem o usa fora da CI. Corrigir isso é parte do mesmo item (ou motivo para separar
+em `ING-01b`, à critério de quem priorizar).
+
 Critério de aceite: os 3 testes de `help_topic`/`help_repository`/`help_service` refletem o
 número real de tópicos (ou usam `len(seed real)` em vez de literal, para não repetir o problema
 quando o seed crescer de novo); `TestCashPage_RendersWithoutErrors` passa independente do `cwd`

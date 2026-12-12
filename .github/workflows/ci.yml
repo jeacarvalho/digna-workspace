@@ -86,5 +86,17 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: ${{ env.GO_VERSION }}
-      - name: Testes com cobertura (reporta status; não obrigatório até BACKLOG.md ING-01 fechar)
-        run: make test-coverage
+      - name: Testes com cobertura (reporta status real; não obrigatório até BACKLOG.md ING-01 fechar)
+        # Não usa `make test-coverage`: aquele target engole o código de saída de cada módulo
+        # (`grep ... || true`), então nunca falharia mesmo com teste quebrado — o que anularia o
+        # próprio propósito deste job (reportar status real). Achado registrado no BACKLOG.md,
+        # item ING-01.
+        run: |
+          set -e
+          FAILED=0
+          for mod in modules/*/; do
+            name=$(basename "$mod")
+            echo "== test: $name =="
+            (cd "$mod" && go test ./... -cover) || FAILED=1
+          done
+          exit $FAILED
