@@ -84,6 +84,11 @@ func (r *SQLiteFiscalAdapter) LoadEntries(ctx context.Context, entityID string, 
 	defer rows.Close()
 
 	entriesMap := make(map[int64]*domain.EntryDTO)
+	// Tracks entry IDs in the order they first appear in the rows (which the
+	// SQL query already defines via ORDER BY e.id, p.id). Iterating over
+	// entriesMap alone would discard that order: Go map iteration order is
+	// intentionally randomized.
+	entryOrder := make([]int64, 0, 16)
 
 	for rows.Next() {
 		var entryID int64
@@ -113,6 +118,7 @@ func (r *SQLiteFiscalAdapter) LoadEntries(ctx context.Context, entityID string, 
 				Postings:    []domain.PostingDTO{},
 			}
 			entriesMap[entryID] = entry
+			entryOrder = append(entryOrder, entryID)
 		}
 
 		if postingID.Valid {
@@ -142,9 +148,9 @@ func (r *SQLiteFiscalAdapter) LoadEntries(ctx context.Context, entityID string, 
 		return nil, fmt.Errorf("error iterating rows: %w", err)
 	}
 
-	result := make([]domain.EntryDTO, 0, len(entriesMap))
-	for _, entry := range entriesMap {
-		result = append(result, *entry)
+	result := make([]domain.EntryDTO, 0, len(entryOrder))
+	for _, entryID := range entryOrder {
+		result = append(result, *entriesMap[entryID])
 	}
 
 	return result, nil
