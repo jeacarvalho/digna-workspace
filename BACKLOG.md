@@ -482,16 +482,24 @@ Origem: decisão de sessão 27/03/2026 (PDF v1.0).
 
 #### CRED-04 (RF-18) | Motor de Indicadores Econômico-Financeiros
 
-Marco: Fase 3 | Situação: novo
+Marco: Fase 3 | Situação: em execução (contrato `docs/contratos/CRED-04.md`, branch
+`feat/cred-04-indicadores-economicos`)
 
 Objetivo: coleta diária de SELIC/IPCA/CDI (BCB SGS), câmbio (BCB PTAX), Focus e indicadores
 sociais (IBGE SIDRA), com cache local (`central.db`, TTL) e camada de interpretação
 contextualizada. Critério de aceite: nenhum usuário preenche dado econômico manualmente.
 
-Estado (2026-12-12): 📋 não iniciado.
+Estado (2026-12-12): 🚧 em execução. Ideação feita com a skill `economia-solidaria-ideacao`;
+recorte de MVP aprovado pelo usuário: **só SELIC** (BCB SGS, série 432) nesta primeira entrega —
+CDI/IPCA/câmbio/Focus/IBGE SIDRA ficam para itens futuros, quando algum consumidor concreto
+precisar deles. Simplificação deliberada: "coleta diária" (job agendado) trocada por coleta sob
+demanda com cache TTL de 24h — mesmo efeito prático, sem cron/scheduler novo (ver contrato,
+seção 1). Cache em arquivo SQLite dedicado do módulo (`data/indicators_engine.db`), não em
+`central.db` — justificativa na seção 3 do contrato. É pré-requisito explícito de `CRED-05`
+(ranqueamento por custo efetivo).
 
-Decisões pendentes: nenhuma registrada; depende de `ING-00` já que cria módulo novo
-(`indicators_engine`) sujeito aos gates de qualidade.
+Decisões pendentes: nenhuma — recorte e arquitetura já aprovados; `ING-00` já concluído, gates
+de qualidade já se aplicam ao módulo novo.
 
 Origem: PDF v1.0, seção 5.
 

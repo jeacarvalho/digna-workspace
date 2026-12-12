@@ -6,6 +6,7 @@ use (
 	./modules/cash_flow
 	./modules/core_lume
 	./modules/distribution
+	./modules/indicators_engine
 	./modules/integration_test
 	./modules/integrations
 	./modules/legal_facade
