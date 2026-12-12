@@ -354,6 +354,57 @@ Estado (2026-12-12): 📋 novo — descoberto durante a verificação de `docs/c
 
 Origem: achado da execução de `docs/contratos/ING-07.md`, 12/12/2026.
 
+#### ING-09 | Instalar o driver do Playwright no runner de CI
+
+Marco: V1 | Situação: em execução (contrato `docs/contratos/ING-09.md`)
+
+Objetivo: instalar o driver do Playwright (v1.57.0) no runner de CI, hoje ausente, para que os
+testes E2E que dependem dele deixem de falhar com `please install the driver (v1.57.0) first`.
+Pré-requisito de ambiente, nunca instalado neste runner — não é bug de código, nem de teste.
+
+**Como foi achado:** ao investigar, a pedido do usuário, por que o job `test` do PR #11
+(CRED-05) continuava falhando, confirmando que não se tratava de limiar de cobertura (não existe
+nenhum no `ci.yml` — o job só roda `go test`, e seu nome inclui "com cobertura" só como rótulo).
+Já estava registrado como "fora de escopo, avaliar separadamente" desde `ING-01`, mas nunca
+tinha virado item próprio.
+
+Critério de aceite: `go test ./...` em `modules/ui_web` não produz mais o erro de driver
+ausente para nenhum teste `TestE2E_*`; `scripts/dev/setup_test_env.sh` (se for essa a solução
+escolhida) ou instalação direta do driver no workflow `ci.yml`, documentada e repetível.
+
+Estado (2026-12-12): 🚧 em execução.
+
+Origem: achado ao investigar a falha do job `test` no PR #11 (CRED-05), 12/12/2026 — já citado
+como pendência conhecida em `ING-01`.
+
+#### ING-10 | ~9 testes de `ui_web` esperam o `entity_id` opcional (fallback antigo removido)
+
+Marco: V1 | Situação: em execução (contrato `docs/contratos/ING-10.md`)
+
+Objetivo: atualizar os testes de integração de `ui_web` que ainda chamam rotas sem `entity_id`
+na query string e esperam HTTP 200 — eles datam de antes do commit `f00b296` ("Sprint 17"), que
+trocou o fallback silencioso `entity_id = "cooperativa_demo"` por um erro explícito 400
+"entity_id é obrigatório" (hardening correto, evita vazar dado de uma entidade demo entre
+tenants). Os testes nunca foram atualizados para o novo comportamento — não é regressão de
+código de produção, é teste desatualizado (mesmo padrão já corrigido em `ING-01`).
+
+Testes afetados (confirmados por leitura do log real da CI do PR #11): `TestSystem_HandlerRoutes`,
+`TestSystem_NewHandlerValidation`, `TestPricingCalculatorIntegration`, `TestSprint05_DoD`,
+`TestInterface_Supply`, `TestIntegracaoUnidadesEstoque_FluxoCompleto`, `TestUnidadesEstoque_E2E`,
+`TestAtualizacaoAutomaticaLista_E2E`, `TestCalculoCustoUnitario_E2E`.
+
+**Como foi achado:** mesma investigação de `ING-09` — provavelmente invisível até agora porque,
+até `ING-03` corrigir o panic de rota `/login` duplicada, o binário de teste de `ui_web` abortava
+antes de chegar a esses testes.
+
+Critério de aceite: os 9 testes acima passam a enviar `entity_id` explícito na requisição e
+passam a verde; nenhuma mudança em código de produção (`internal/handler/*.go`) — a validação
+400 é comportamento correto e intencional, fica como está.
+
+Estado (2026-12-12): 🚧 em execução.
+
+Origem: achado ao investigar a falha do job `test` no PR #11 (CRED-05), 12/12/2026.
+
 ---
 
 ### Épico GOV | Governança e autogestão
@@ -388,9 +439,10 @@ registrada como `ING-05`), e uma terceira implementação duplicada do conceito 
 Origem: achado da avaliação do sistema com a skill `economia-solidaria-ideacao`, 12/12/2026 —
 reclassificação de `EXP-03` (ver acima).
 
-#### GOV-02 | Unificar ou conectar `distribution.AssemblyDecision` ao `governance.Decision` real
+#### GOV-02 | Unificar `distribution.AssemblyDecision` ao `governance.Decision` real
 
-Marco: V1 | Situação: novo — não iniciado, deliberadamente fora do escopo de `GOV-01`
+Marco: V1 | Situação: em execução (contrato `docs/contratos/GOV-02.md`, branch
+`feat/gov-02-unificar-decisoes`)
 
 Objetivo: o módulo `modules/distribution` tem seu próprio tipo `AssemblyDecision` e
 `AssemblyRepository`, usado pelo fluxo de aprovação de rateio de sobras
@@ -411,6 +463,13 @@ SQLite. Isso significa que hoje, mesmo com `GOV-01` pronto, o fluxo completo de 
 restart do processo. Avaliar se `GOV-02` deve cobrir isso também ou se merece um item `ING`
 próprio (persistência é infraestrutura, não só governança) — decisão de quem priorizar.
 
+**Decisões do usuário (12/12/2026), destravando este item:** (1) caminho (b) — `distribution`
+passa a consumir `governance.Service` diretamente, eliminando `AssemblyDecision` como tipo
+paralelo; (2) persistência completa do módulo `distribution` (achado abaixo) fica **fora** deste
+contrato, em item próprio (`ING-11` — numeração ajustada para não colidir com `ING-09`/`ING-10`,
+registrados na mesma sessão); (3) `cadsol.go` (achado mais abaixo) é apagado por ser código morto
+confirmado.
+
 **Segundo achado relacionado, descoberto pela revisão a frio de `GOV-01` (12/12/2026):** existe
 uma *terceira* implementação paralela do mesmo conceito de decisão/ata —
 `modules/core_lume/internal/governance/cadsol.go` (`CADSOLService`, com seu próprio
@@ -421,8 +480,30 @@ ampliar a investigação de "unificar duplicação de decisão" para incluir est
 implementação, não só `distribution.AssemblyDecision` — decidir se é para deletar (código morto
 sem uso) ou se tem alguma referência histórica/planejada que justifique manter.
 
-Estado (2026-12-12): 📋 novo — descoberto pela avaliação do sistema com a skill
-`economia-solidaria-ideacao`, não por execução de contrato.
+Estado (2026-12-12): 🚧 em execução.
+
+Origem: descoberto pela avaliação do sistema com a skill `economia-solidaria-ideacao`,
+12/12/2026.
+
+#### ING-11 | Persistência real do módulo `distribution` (hoje 100% em memória)
+
+Marco: V1 | Situação: novo — não iniciado
+
+Objetivo: dar persistência SQLite real a `Distribution`/`DistributionMember`/`LedgerEntry`
+(`modules/distribution`), hoje inteiramente em memória
+(`MockDistributionRepository`, `modules/distribution/internal/repository/mock.go`). Sem isso, o
+fluxo completo "calcular sobras → aprovar em assembleia → executar rateio → gerar lançamento
+contábil" não sobrevive a um restart do processo, mesmo depois de `GOV-02` unificar a parte de
+decisão de assembleia.
+
+Critério de aceite: a definir no contrato — decisão de arquitetura própria (schema,
+`LifecycleManager`/`central.db` vs. banco dedicado do módulo, nos mesmos moldes já decididos em
+`CRED-04`/`REDE-01`).
+
+Estado (2026-12-12): 📋 novo — separado de `GOV-02` por decisão do usuário em 12/12/2026
+(persistência é infraestrutura, não governança).
+
+Origem: achado durante a investigação de `GOV-02`, destacado como item próprio em 12/12/2026.
 
 Origem: achado da investigação de `GOV-01`, 12/12/2026.
 
@@ -505,21 +586,23 @@ Origem: PDF v1.0, seção 5.
 
 #### CRED-05 (RF-20) | Portal de Oportunidades — MVP (3 programas)
 
-Marco: Fase 3 | Situação: em execução (contrato `docs/contratos/CRED-05.md`, branch
-`feat/cred-05-portal-oportunidades`)
+Marco: Fase 3 | Situação: concluído (MVP: 3 programas) e mergeado
+([PR #11](https://github.com/jeacarvalho/digna-workspace/pull/11), APROVADO)
 
 Objetivo: match automático do perfil (CRED-02) contra 3 programas (Acredita no Primeiro Passo,
 Pronampe, Niterói Empreendedora), ranqueamento por custo efetivo, checklist de documentos,
 alertas de prazo.
 
-Estado (2026-12-12): 🚧 em execução. Módulo novo `modules/credit_portal` (isolado, não importa
-nenhum outro módulo Digna) + handler/template em `ui_web` (`/opportunities`). Catálogo dos 3
-programas fundamentado em `docs/02_product/01_requirements.md` (RF-20) e pesquisa externa (ver
-contrato, seção 4). Alertas de prazo ficam fora deste MVP (nenhum dos 3 programas tem prazo
-rotativo conhecido) — fica sem uso real até `CRED-07` existir. Duas lacunas de dado registradas
-e exibidas como texto explícito na UI (nunca inventadas): divergência de valor em Niterói
-Empreendedora (R$200 mil do RF-20 vs. R$21 mil achado em pesquisa externa) e taxa do Acredita no
-Primeiro Passo não encontrada em fonte confiável.
+Estado (2026-12-12): ✅ MVP concluído e mergeado. Módulo novo `modules/credit_portal` (isolado,
+não importa nenhum outro módulo Digna) + handler/template em `ui_web` (`/opportunities`).
+Catálogo dos 3 programas fundamentado em `docs/02_product/01_requirements.md` (RF-20) e pesquisa
+externa (ver contrato, seção 4). Alertas de prazo ficam fora deste MVP (nenhum dos 3 programas
+tem prazo rotativo conhecido) — fica sem uso real até `CRED-07` existir. Duas lacunas de dado
+registradas e exibidas como texto explícito na UI (nunca inventadas): divergência de valor em
+Niterói Empreendedora (R$200 mil do RF-20 vs. R$21 mil achado em pesquisa externa) e taxa do
+Acredita no Primeiro Passo não encontrada em fonte confiável. Verificado de forma independente
+pelo orquestrador e por revisão a frio — ambos APROVADO (parecer completo em
+`docs/contratos/CRED-05.md`, seção 9).
 
 Decisões pendentes: nenhuma — recorte e catálogo já aprovados.
 
