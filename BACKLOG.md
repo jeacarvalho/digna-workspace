@@ -482,14 +482,14 @@ Origem: decisão de sessão 27/03/2026 (PDF v1.0).
 
 #### CRED-04 (RF-18) | Motor de Indicadores Econômico-Financeiros
 
-Marco: Fase 3 | Situação: [PR #9](https://github.com/jeacarvalho/digna-workspace/pull/9) aberto,
-aguardando revisão a frio e merge
+Marco: Fase 3 | Situação: concluído (MVP: SELIC apenas) e mergeado
+([PR #9](https://github.com/jeacarvalho/digna-workspace/pull/9), APROVADO)
 
 Objetivo: coleta diária de SELIC/IPCA/CDI (BCB SGS), câmbio (BCB PTAX), Focus e indicadores
 sociais (IBGE SIDRA), com cache local (`central.db`, TTL) e camada de interpretação
 contextualizada. Critério de aceite: nenhum usuário preenche dado econômico manualmente.
 
-Estado (2026-12-12): 🚧 em execução. Ideação feita com a skill `economia-solidaria-ideacao`;
+Estado (2026-12-12): ✅ MVP concluído e mergeado. Ideação feita com a skill `economia-solidaria-ideacao`;
 recorte de MVP aprovado pelo usuário: **só SELIC** (BCB SGS, série 432) nesta primeira entrega —
 CDI/IPCA/câmbio/Focus/IBGE SIDRA ficam para itens futuros, quando algum consumidor concreto
 precisar deles. Simplificação deliberada: "coleta diária" (job agendado) trocada por coleta sob
