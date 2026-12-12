@@ -58,6 +58,13 @@ func (s *DecisionService) GetDecisionByHash(entityID, hash string) (*domain.Deci
 	return s.decisionRepo.FindByHash(entityID, hash)
 }
 
+// GetDecisionByID retorna a decisão registrada pelo ID numérico. Espelha
+// GetDecisionByHash; o entityID seleciona o banco da entidade (isolamento por
+// banco, não por coluna).
+func (s *DecisionService) GetDecisionByID(entityID string, decisionID int64) (*domain.Decision, error) {
+	return s.decisionRepo.FindByID(entityID, decisionID)
+}
+
 // ListDecisions retorna todas as decisões registradas pela entidade, da mais
 // recente para a mais antiga. Não há query nova: apenas expõe o FindByEntity
 // já existente na interface DecisionRepository.

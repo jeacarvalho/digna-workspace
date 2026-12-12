@@ -43,6 +43,62 @@ func TestService_RecordAndGetDecision(t *testing.T) {
 	}
 }
 
+func TestService_GetDecisionByID(t *testing.T) {
+	svc, entityID := newTestService(t)
+
+	hash, err := svc.RecordDecision(entityID, "Aprovação do rateio", "Ata do rateio de sobras")
+	if err != nil {
+		t.Fatalf("RecordDecision() error = %v", err)
+	}
+
+	// Recupera o ID pela listagem (o hash não é a chave numérica).
+	records, err := svc.ListDecisions(entityID)
+	if err != nil {
+		t.Fatalf("ListDecisions() error = %v", err)
+	}
+	if len(records) != 1 {
+		t.Fatalf("len(ListDecisions()) = %d, want 1", len(records))
+	}
+	id := records[0].ID
+
+	t.Run("encontrado", func(t *testing.T) {
+		record, err := svc.GetDecisionByID(entityID, id)
+		if err != nil {
+			t.Fatalf("GetDecisionByID() error = %v", err)
+		}
+		if record.ID != id {
+			t.Errorf("ID = %d, want %d", record.ID, id)
+		}
+		if record.Title != "Aprovação do rateio" {
+			t.Errorf("Title = %q", record.Title)
+		}
+		if record.ContentHash != hash {
+			t.Errorf("ContentHash = %q, want %q", record.ContentHash, hash)
+		}
+		if record.Status != StatusDraft {
+			t.Errorf("Status = %q, want DRAFT", record.Status)
+		}
+		// Espelha GetDecisionByHash: DecisionDate zerado porque a data real da
+		// assembleia não é capturada hoje (limitação documentada no contrato).
+		if !record.DecisionDate.IsZero() {
+			t.Error("DecisionDate should be zero (data real da assembleia não é capturada)")
+		}
+	})
+
+	t.Run("id_inexistente", func(t *testing.T) {
+		if _, err := svc.GetDecisionByID(entityID, id+999); err == nil {
+			t.Error("GetDecisionByID() com id inexistente deveria retornar erro")
+		}
+	})
+
+	t.Run("entidade_errada", func(t *testing.T) {
+		otherEntityID := entityID + "-outra"
+		if _, err := svc.GetDecisionByID(otherEntityID, id); err == nil {
+			t.Error("GetDecisionByID() com entidade errada deveria retornar erro")
+		}
+	})
+}
+
 func TestService_RecordDecision_Validation(t *testing.T) {
 	svc, entityID := newTestService(t)
 

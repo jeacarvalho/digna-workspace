@@ -111,8 +111,9 @@ type AssemblyDecision struct {
 	DecisionDate time.Time
 }
 
-// AssemblyRepository interface para acesso a decisões
+// AssemblyRepository interface para acesso a decisões de assembleia. A
+// implementação real (GovernanceAssemblyRepository) consome o
+// governance.Service do core_lume — decisões são persistidas desde GOV-01.
 type AssemblyRepository interface {
 	FindByID(ctx context.Context, id int64) (*AssemblyDecision, error)
-	IsApproved(ctx context.Context, id int64) bool
 }
