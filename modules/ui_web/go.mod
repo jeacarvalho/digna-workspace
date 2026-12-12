@@ -8,6 +8,8 @@ require (
 	github.com/providentia/digna/budget v0.0.0
 	github.com/providentia/digna/cash_flow v0.0.0
 	github.com/providentia/digna/core_lume v0.0.0
+	github.com/providentia/digna/credit_portal v0.0.0
+	github.com/providentia/digna/indicators_engine v0.0.0
 	github.com/providentia/digna/legal_facade v0.0.0
 	github.com/providentia/digna/lifecycle v0.0.0
 	github.com/providentia/digna/pdv_ui v0.0.0
@@ -26,6 +28,8 @@ replace (
 	github.com/providentia/digna/budget => ../budget
 	github.com/providentia/digna/cash_flow => ../cash_flow
 	github.com/providentia/digna/core_lume => ../core_lume
+	github.com/providentia/digna/credit_portal => ../credit_portal
+	github.com/providentia/digna/indicators_engine => ../indicators_engine
 	github.com/providentia/digna/legal_facade => ../legal_facade
 	github.com/providentia/digna/lifecycle => ../lifecycle
 	github.com/providentia/digna/pdv_ui => ../pdv_ui

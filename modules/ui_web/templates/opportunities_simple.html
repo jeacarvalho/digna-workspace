@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F9F9F6; }
+        h1, h2, h3 { font-family: 'Ubuntu', sans-serif; }
+        .soberania-blue { color: #2A5CAA; }
+        .soberania-bg { background-color: #2A5CAA; }
+        .suor-green { color: #4A7F3E; }
+        .suor-bg { background-color: #4A7F3E; }
+        .energia-orange { color: #F57F17; }
+        .energia-bg { background-color: #F57F17; }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Navigation -->
+    <nav class="soberania-bg text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <a href="/" class="text-white hover:text-blue-100 transition-colors">← Voltar</a>
+                    <span class="text-xl font-bold">Oportunidades de Crédito</span>
+                </div>
+                <div class="text-sm opacity-90">Sem preencher nada novo</div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- Header Section -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Programas que combinam com o seu perfil</h2>
+            <p class="text-gray-600">
+                Aqui usamos as informações do seu Perfil para Crédito — você não precisa
+                preencher nada novo. Veja abaixo os programas de crédito disponíveis,
+                do que custa menos para o que custa mais, com o que cada um pede de você.
+            </p>
+        </div>
+
+        <!-- Programas -->
+        {{if .Resultados}}
+        {{range .Resultados}}
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+            <div class="flex items-start justify-between mb-3 flex-wrap gap-2">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800">{{.Nome}}</h3>
+                    <p class="text-gray-600 mt-1">{{.Descricao}}</p>
+                </div>
+                {{if .Elegivel}}
+                <span class="inline-flex items-center px-4 py-2 bg-green-100 text-green-800 rounded-full font-semibold whitespace-nowrap">
+                    ✓ Você já se qualifica
+                </span>
+                {{else}}
+                <span class="inline-flex items-center px-4 py-2 bg-gray-200 text-gray-700 rounded-full font-semibold whitespace-nowrap">
+                    Ainda não se qualifica
+                </span>
+                {{end}}
+            </div>
+
+            {{if .PrioridadeMulher}}
+            <div class="bg-purple-50 border-l-4 border-purple-400 text-purple-800 p-3 rounded-r-lg mb-4">
+                <p class="font-semibold">Prioridade para mulheres neste programa — o seu perfil se encaixa nessa prioridade.</p>
+            </div>
+            {{end}}
+
+            <!-- Critérios -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                {{if .Atendidos}}
+                <div>
+                    <p class="text-sm font-semibold text-gray-700 mb-1">O que está de acordo:</p>
+                    <ul class="text-sm text-gray-600 list-none space-y-1">
+                        {{range .Atendidos}}
+                        <li><span class="text-green-600 font-bold">✓</span> {{.}}</li>
+                        {{end}}
+                    </ul>
+                </div>
+                {{end}}
+                {{if .NaoAtendidos}}
+                <div>
+                    <p class="text-sm font-semibold text-gray-700 mb-1">O que ainda falta:</p>
+                    <ul class="text-sm text-gray-600 list-none space-y-1">
+                        {{range .NaoAtendidos}}
+                        <li><span class="text-red-500 font-bold">✗</span> {{.}}</li>
+                        {{end}}
+                    </ul>
+                </div>
+                {{end}}
+            </div>
+
+            <!-- Valor -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <p class="text-xs text-gray-500 font-semibold uppercase mb-1">Quanto dinheiro</p>
+                    <p class="text-gray-800 font-semibold">{{.ValorTexto}}</p>
+                    {{if .ValorEstimado}}
+                    <p class="text-sm text-gray-600 mt-1">{{.ValorEstimado}}</p>
+                    {{end}}
+                </div>
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <p class="text-xs text-gray-500 font-semibold uppercase mb-1">Quanto custa</p>
+                    <p class="text-gray-800 font-semibold">{{.CustoExibicao}}</p>
+                </div>
+            </div>
+
+            {{if .Nota}}
+            <div class="bg-yellow-50 border-l-4 border-yellow-400 text-yellow-800 p-3 rounded-r-lg mb-4">
+                <p class="text-sm">{{.Nota}}</p>
+            </div>
+            {{end}}
+
+            <!-- Checklist de documentos -->
+            <div class="mb-2">
+                <p class="text-sm font-semibold text-gray-700 mb-2">Documentos que você vai precisar:</p>
+                <ul class="text-sm text-gray-600 list-none space-y-1">
+                    {{range .Checklist}}
+                    {{if .Presente}}
+                    <li><span class="text-green-600 font-bold">✓</span> {{.Documento}} <span class="text-green-700 text-xs">(pronto — já está no seu perfil)</span></li>
+                    {{else}}
+                    <li><span class="text-orange-500 font-bold">○</span> {{.Documento}} <span class="text-orange-600 text-xs">(pendente — separe antes de se candidatar)</span></li>
+                    {{end}}
+                    {{end}}
+                </ul>
+            </div>
+
+            <p class="text-xs text-gray-400 mt-4">Fonte legal: {{.FonteLegal}}</p>
+        </div>
+        {{end}}
+        {{else}}
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+            <p class="text-gray-600">
+                Não conseguimos avaliar os programas agora. Complete o seu
+                <a href="/eligibility?entity_id={{.EntityID}}" class="soberania-blue underline">Perfil para Crédito</a>
+                e tente de novo.
+            </p>
+        </div>
+        {{end}}
+    </main>
+</body>
+</html>

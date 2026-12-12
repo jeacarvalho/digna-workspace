@@ -7,9 +7,12 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
+	"github.com/providentia/digna/credit_portal/pkg/creditportal"
+	"github.com/providentia/digna/indicators_engine/pkg/indicators"
 	"github.com/providentia/digna/lifecycle/pkg/lifecycle"
 	"github.com/providentia/digna/ui_web/internal/handler"
 	"github.com/providentia/digna/ui_web/internal/middleware"
@@ -213,6 +216,32 @@ func createServer(lifecycleMgr lifecycle.LifecycleManager, logger *slog.Logger, 
 		fmt.Println("✅ Help handler registered (RF-30)")
 	}
 
+	// Opportunities Portal handler (RF-20 / CRED-05): match do perfil de
+	// CRED-02 contra os 3 programas do catálogo, com a SELIC do Motor de
+	// Indicadores (CRED-04) quando disponível. A tradução entre módulos
+	// (adaptador SelicProvider) fica nesta camada de integração — nunca
+	// dentro de credit_portal (CRED-05, seção 1).
+	indicatorService, err := indicators.NewIndicatorService(filepath.Join(filepath.Dir(cfg.DataDir), "indicators_engine.db"))
+	if err != nil {
+		// Log mas não falha - o portal funciona sem taxa (custo não calculável)
+		fmt.Printf("⚠️ Indicators service creation warning: %v\n", err)
+		indicatorService = nil
+	}
+	var selicProvider creditportal.SelicProvider
+	if indicatorService != nil {
+		selicProvider = &selicProviderAdapter{indicators: indicatorService}
+	}
+	matchingService := creditportal.NewMatchingService(selicProvider)
+
+	opportunitiesHandler, err := handler.NewOpportunitiesHandler(lifecycleMgr, matchingService)
+	if err != nil {
+		// Log mas não falha - pode ser implementação parcial
+		fmt.Printf("⚠️ Opportunities handler creation warning: %v\n", err)
+	} else {
+		opportunitiesHandler.RegisterRoutes(mux)
+		fmt.Println("✅ Opportunities handler registered (RF-20)")
+	}
+
 	// Governance handler (decisões de assembleia)
 	governanceHandler, err := handler.NewGovernanceHandler(lifecycleMgr)
 	if err != nil {
@@ -264,4 +293,22 @@ func createServer(lifecycleMgr lifecycle.LifecycleManager, logger *slog.Logger, 
 	}
 
 	return server, nil
+}
+
+// selicProviderAdapter adapta o Motor de Indicadores (CRED-04) à interface
+// SelicProvider do credit_portal (CRED-05). A tradução entre módulos fica
+// na camada de integração do ui_web — credit_portal não importa nenhum
+// outro módulo Digna (CRED-05, seção 1).
+type selicProviderAdapter struct {
+	indicators *indicators.IndicatorService
+}
+
+// TaxaSELICCentesimos devolve só os dados que o portal usa: a taxa em
+// centésimos de ponto percentual e a data de referência.
+func (a *selicProviderAdapter) TaxaSELICCentesimos(ctx context.Context) (int64, string, error) {
+	ind, _, err := a.indicators.GetSelic(ctx)
+	if err != nil {
+		return 0, "", err
+	}
+	return ind.TaxaCentesimos, ind.DataReferencia, nil
 }
