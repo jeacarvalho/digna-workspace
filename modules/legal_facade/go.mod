@@ -1,6 +1,6 @@
 module github.com/providentia/digna/legal_facade
 
-go 1.25.4
+go 1.25.7
 
 require github.com/providentia/digna/lifecycle v0.0.0
 

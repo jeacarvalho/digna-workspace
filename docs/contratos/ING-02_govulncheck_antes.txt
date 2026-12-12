@@ -1,0 +1,5 @@
+# Saída real de govulncheck (via CI, job dependency-audit, PR #1, run 48982904802)
+# antes do bump de versão: 36 vulnerabilidades da biblioteca padrão do Go
+# (crypto/tls, crypto/x509), corrigidas em go1.25.5 a go1.25.7.
+# Capturado via `gh run view 48982904802 --log --job=150659676439` em 12/12/2026.
+# Lista completa de IDs GO-20xx-xxxx disponível no log do run linkado no PR #1.

@@ -80,6 +80,22 @@ Origem: descoberta durante a execução de `ING-00` (metodologia "diante de comp
 inesperado", `TEMPLATE_CONTRATO_TAREFA.md` seção 7); decisão de política registrada com o
 usuário em 12/12/2026.
 
+#### ING-02 | Atualizar toolchain Go (1.25.4 → 1.25.7) — corrige 36 CVEs de crypto/tls e crypto/x509
+
+Marco: V1 | Situação: concluído
+
+Objetivo: eliminar vulnerabilidades reais da biblioteca padrão do Go, descobertas pelo primeiro
+run do job `dependency-audit` (PR #1) — não uma dependência de terceiro, a própria stdlib
+(`crypto/tls`, `crypto/x509`) na versão `go 1.25.4` fixada em `go.work` e nos 14 `go.mod`.
+
+Estado (2026-12-12): ✅ `go.work` e os 14 `go.mod` atualizados para `go 1.25.7`; build e teste
+confirmados sem regressão (as mesmas 4 falhas de `ING-01`, nenhuma nova); `govulncheck` limpo via
+CI (`actions/setup-go@v5` com `go-version: 1.25.7`). `dependency-audit` passa a ser check
+obrigatório da branch protegida. Contrato completo em `docs/contratos/ING-02.md`.
+
+Origem: descoberta durante a execução de `ING-00`; decisão do usuário em 12/12/2026 de corrigir
+a causa imediatamente, em vez de só registrar o risco.
+
 ---
 
 ### Épico CRED | Ecossistema de Crédito (Fase 3, PDF v1.0)

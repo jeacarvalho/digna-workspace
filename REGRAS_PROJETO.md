@@ -45,13 +45,18 @@ transversal de ajuda educativa (RF-30).
   - Auditoria de dependências: `govulncheck ./...` por módulo (`golang.org/x/vuln/cmd/govulncheck
     v1.1.4`). **Limite conhecido:** nesta estação de desenvolvimento, o Go base instalado é
     `1.22.6` e `govulncheck` não segue o auto-switch de toolchain do `go.work`/`go.mod`
-    (`go 1.25.4`) — falha local com "package requires newer Go version go1.25", mesmo com
-    `GOTOOLCHAIN=go1.25.4` explícito. Na CI (`actions/setup-go@v5`, `go-version: 1.25.4`) isso não
-    ocorre, porque o `go` do runner já nasce na versão certa. Até alguém atualizar o Go base desta
-    estação (fora do escopo de `ING-00` — é mudança de ambiente da máquina, não do repositório),
-    rodar `govulncheck` localmente exige usar o binário do toolchain correto diretamente
-    (`$(go env GOPATH)/pkg/mod/golang.org/toolchain@v0.0.1-go1.25.4.*/bin/go` como `go` efetivo) ou
-    confiar no resultado da CI.
+    (`go 1.25.7`, desde `ING-02`) — falha local com "package requires newer Go version go1.25",
+    mesmo com `GOTOOLCHAIN` explícito. Na CI (`actions/setup-go@v5`, `go-version: 1.25.7`) isso
+    não ocorre, porque o `go` do runner já nasce na versão certa. Até alguém atualizar o Go base
+    desta estação (fora do escopo de `ING-00`/`ING-02` — é mudança de ambiente da máquina, não do
+    repositório), rodar `govulncheck` localmente exige usar o binário do toolchain correto
+    diretamente ou confiar no resultado da CI.
+  - **`ING-02` (12/12/2026):** o primeiro run de `dependency-audit` encontrou 36 vulnerabilidades
+    reais da biblioteca padrão do Go (`crypto/tls`, `crypto/x509`), causadas por `go.work`/
+    `go.mod` fixarem `go 1.25.4` — corrigidas em `go 1.25.7`. Decisão do responsável do projeto:
+    corrigir a causa (bump de versão) em vez de só registrar o risco. Com isso,
+    `dependency-audit` passa a ser check obrigatório da branch protegida desde já, junto com
+    `lint` e `secret-scan` — só `test` continua fora da lista obrigatória, por causa de `ING-01`.
   - E2E: `./scripts/dev/validate_e2e.sh --basic --headless` (fluxo de 7 passos: login → estoque →
     membro → fornecedor → compra → venda PDV → saldo/horas). Mantido como parte da seção 5 dos
     contratos que tocarem fluxo de negócio ponta a ponta. **Nesta estação**, os testes E2E
