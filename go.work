@@ -4,8 +4,8 @@ use (
 	./modules/accountant_dashboard
 	./modules/budget
 	./modules/cash_flow
-	./modules/credit_portal
 	./modules/core_lume
+	./modules/credit_portal
 	./modules/distribution
 	./modules/indicators_engine
 	./modules/integration_test

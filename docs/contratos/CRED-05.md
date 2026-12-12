@@ -342,9 +342,11 @@ desde que o padrão seguido seja consistente com os handlers vizinhos.
 - `modules/ui_web`: `go build ./...` OK; `go test ./... -cover`: os 15 testes E2E que falham são
   exatamente os mesmos, nome por nome, que falham numa baseline limpa em `origin/main` (o próprio
   executor provou isso com um `git worktree` separado e `diff` de saída — reproduzido e confirmado
-  por mim); cobertura do pacote `internal/handler` ficou em 18,1%, **idêntica à baseline** (o
-  executor detectou e corrigiu uma regressão própria de 18,1%→17,0% antes de eu verificar, cobrindo
-  `handleOpportunitiesPage` com teste real, sem eu precisar pedir).
+  por mim); cobertura do pacote `internal/handler` ficou em 18,1%; a revisão a frio (seção abaixo) mediu a
+  baseline real de `origin/main` em 17,0% (não 18,1% como eu havia registrado por engano aqui) —
+  ou seja, o PR **melhorou** a cobertura (17,0%→18,1%), não ficou "idêntica". Ainda assim: o
+  executor detectou e corrigiu, por iniciativa própria, uma regressão intermediária de
+  18,1%→17,0% durante a própria execução, antes de qualquer verificação externa.
 - **Achado da minha própria verificação, não reportado pelo executor:** `golangci-lint
   --new-from-rev=origin/main` em `ui_web` apontava 1 issue (`errcheck`,
   `opportunities_handler.go:107`, erro de `tmpl.Execute` não verificado) — devolvi ao executor com
@@ -365,5 +367,26 @@ desde que o padrão seguido seja consistente com os handlers vizinhos.
 - Link de navegação adicionado só em `dashboard_simple.html` ("Oportunidades de Crédito"),
   nenhum outro template tocado — conforme os não-objetivos.
 
-**Veredito do orquestrador: APROVADO**, pendente ainda da revisão a frio independente antes do
-merge.
+**Veredito do orquestrador: APROVADO.**
+
+**Revisão a frio independente (agente novo, sem contexto desta sessão), 12/12/2026:**
+
+**Veredito: APROVADO.** Reexecutou por conta própria build/teste/cobertura/lint/gitleaks dos
+dois módulos, confirmou isolamento de `credit_portal`, ausência de dependência nova, Anti-Float,
+ranqueamento com caso de empate testado, e as duas lacunas de dado aparecendo como texto
+explícito na UI renderizada. `govulncheck` local falhou por limitação de toolchain já conhecida
+(`REGRAS_PROJETO.md`, seção 2 — ferramenta local compilada com Go mais antigo que o exigido pela
+stdlib do projeto); confiou no job `dependency-audit` da CI real do PR, que passou.
+
+Achados, todos **nit**, nenhum crítico/importante:
+1. `go.work`: `./modules/credit_portal` estava fora de ordem alfabética (entre `cash_flow` e
+   `core_lume`, deveria vir depois) — **corrigido** pelo orquestrador após a revisão.
+2. Esta seção 9 (preenchida pelo orquestrador) registrava a baseline de cobertura de
+   `internal/handler` como 18,1% "idêntica" à de `origin/main`; a baseline real medida pelo
+   revisor é 17,0% — o PR na verdade **melhorou** a cobertura, não ficou igual. **Corrigido** o
+   texto desta seção acima.
+3. Pequena duplicação entre `formatarTaxa` (`credit_portal`) e `formatarTaxaAoAno`
+   (`ui_web`) — consequência direta do isolamento de módulo exigido pelo contrato, não
+   descuido; abaixo do limiar do detector de duplicação. Aceito sem ação.
+
+Merge liberado: veredito final **APROVADO**, sem ressalva pendente.
