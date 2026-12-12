@@ -136,7 +136,7 @@ a causa imediatamente, em vez de só registrar o risco.
 
 #### ING-03 | Corrigir panic de rota `/login` duplicada (conflito de registro no `ServeMux`)
 
-Marco: V1 | Situação: novo
+Marco: V1 | Situação: concluído e mergeado ([PR #5](https://github.com/jeacarvalho/digna-workspace/pull/5), APROVADO)
 
 Objetivo: corrigir o panic real que aborta o binário de teste do pacote `modules/ui_web` ao
 rodar qualquer teste E2E que registre rotas: `panic: pattern "/login" (registered at
@@ -156,7 +156,11 @@ AccountantLink` passa ou falha normalmente (sem abortar o binário); `TestE2E_Si
 `TestE2E_FluxoCompleto_Validador` chegam a executar (independente de precisarem do driver
 Playwright, que é decisão separada).
 
-Estado (2026-12-12): 📋 novo — descoberto pela revisão a frio de `ING-01`, não pelo executor.
+Estado (2026-12-12): ✅ corrigido e mergeado. Renomeadas as 3 ocorrências do mock de teste
+(`"/login"` → `"/e2e-mock-login"`); nenhum código de produção tocado. Ao corrigir este panic,
+revelou um bug mais severo (`ING-06`, deadlock real em produção), tratado em contrato próprio
+antes de fechar este. Revisão a frio reproduziu o panic original revertendo o fix e confirmou a
+correção de forma independente — **APROVADO**.
 
 Origem: achado da revisão a frio de `docs/contratos/ING-01.md` (seção 9), 12/12/2026.
 
@@ -164,7 +168,7 @@ Origem: achado da revisão a frio de `docs/contratos/ING-01.md` (seção 9), 12/
 
 #### ING-04 | `go mod tidy` falha em `ui_web` — `legal_facade` sem `require`/`replace`
 
-Marco: V1 | Situação: novo
+Marco: V1 | Situação: concluído e mergeado ([PR #6](https://github.com/jeacarvalho/digna-workspace/pull/6), APROVADO)
 
 Objetivo: corrigir `go mod tidy` em `modules/ui_web`, que hoje falha tentando baixar
 `github.com/providentia/digna/legal_facade` da rede (repositório inexistente no GitHub — é
@@ -182,9 +186,10 @@ usado para `core_lume`/`reporting` no mesmo arquivo.
 Critério de aceite: `cd modules/ui_web && go mod tidy` conclui sem erro de rede; `go build ./...`
 e `go test ./...` continuam passando sem mudança de comportamento.
 
-Estado (2026-12-12): 📋 novo — descoberto pelo executor de `GOV-01` (OpenCode/`glm-5.3-flash`) ao
-rodar a validação da seção 5; confirmado pré-existente pelo próprio executor, reproduzindo em
-worktree limpo a partir de `main` (`f4b9bc4`), antes de qualquer mudança de `GOV-01`.
+Estado (2026-12-12): ✅ corrigido e mergeado. Adicionado o par `require`/`replace` de
+`legal_facade`, mesmo padrão já usado em `modules/integration_test/go.mod`. Nenhum arquivo `.go`
+alterado, nenhuma dependência externa genuína nova. Revisão a frio reverteu a correção,
+reproduziu o erro original e confirmou de forma independente — **APROVADO**.
 
 Origem: achado da execução de `docs/contratos/GOV-01.md` (seção 8), 12/12/2026.
 
@@ -192,7 +197,7 @@ Origem: achado da execução de `docs/contratos/GOV-01.md` (seção 8), 12/12/20
 
 #### ING-05 | Teste frágil: `TestSQLiteFiscalAdapter_LoadEntries` depende de ordem não garantida
 
-Marco: V1 | Situação: novo
+Marco: V1 | Situação: concluído e mergeado ([PR #7](https://github.com/jeacarvalho/digna-workspace/pull/7), APROVADO)
 
 Objetivo: corrigir `TestSQLiteFiscalAdapter_LoadEntries`
 (`modules/accountant_dashboard/internal/repository`), que falha de forma intermitente na CI
@@ -203,15 +208,18 @@ Compra de material, want 'Venda à vista'`. Confirmado não ser regressão de `G
 inteiro ausente do diff daquele PR, teste passa 5/5 em execução local repetida, ausente das 2
 rodadas de CI anteriores em `main`.
 
-Correção provável: adicionar `ORDER BY` explícito (por `id` ou `entry_date`) na query de
-`LoadEntries`, ou remover a dependência de ordem da asserção do teste (comparar por conjunto, não
-por índice).
-
 Critério de aceite: `TestSQLiteFiscalAdapter_LoadEntries` passa de forma consistente em
 execuções repetidas (`go test -count=10`), sem depender de ordem implícita do SQLite.
 
-Estado (2026-12-12): 📋 novo — descoberto pela revisão a frio de `GOV-01` ao inspecionar o log
-real de CI (não aparecia nos testes locais do executor nem do orquestrador).
+Estado (2026-12-12): ✅ corrigido e mergeado. **Causa raiz real era diferente da hipótese
+registrada acima:** a query já tinha `ORDER BY e.id, p.id` — confirmado por leitura direta do
+código antes de escrever o contrato. O problema real era que o resultado era montado iterando um
+`map[int64]*EntryDTO` (ordem de iteração intencionalmente randomizada pelo Go), descartando a
+ordem já correta vinda do SQL. Corrigido com um slice que rastreia a ordem de primeira aparição
+de cada `entryID`. Teste não foi tocado. Intermitência reproduzida localmente antes do fix (4-5
+falhas em cada 20-30 execuções) e eliminada depois (0 falhas em 30, confirmado por este
+orquestrador e pela revisão a frio, que reproduziu 150 execuções com o fix revertido: 2-4
+falhas por lote de 30) — **APROVADO**.
 
 Origem: achado da revisão a frio de `docs/contratos/GOV-01.md` (seção 9), 12/12/2026.
 
@@ -260,13 +268,15 @@ passa sem timeout; nenhum outro método de `SQLiteManager` com o mesmo padrão d
 + chamada a método que tenta lock de leitura" (confirmar por leitura de todo `sqlite.go`, não só
 o caso achado).
 
-Estado (2026-12-12): ✅ corrigido, [PR #4](https://github.com/jeacarvalho/digna-workspace/pull/4)
-aberto, aguardando revisão a frio e merge. Confirmado por leitura de `sqlite.go` inteiro (413
-linhas): nenhum outro método tem o mesmo padrão — só `getAccountantLinkService` chamava um
-método público que readquire `m.mu`. Correção: corpo pós-lock de `GetCentralConnection`
-extraído para helper privado sem lock próprio (`openCentralConnectionLocked`), chamado por ambos
-os pontos. Teste novo `TestSQLiteManager_FirstAccountantLinkCallDoesNotDeadlock` prova o
-roundtrip com timeout explícito de 5s (falha em 5,00s sem o fix, passa em 0,11s com ele).
+Estado (2026-12-12): ✅ corrigido e mergeado ([PR #4](https://github.com/jeacarvalho/digna-workspace/pull/4), APROVADO).
+Confirmado por leitura de `sqlite.go` inteiro (413 linhas): nenhum outro método tem o mesmo
+padrão — só `getAccountantLinkService` chamava um método público que readquire `m.mu`.
+Correção: corpo pós-lock de `GetCentralConnection` extraído para helper privado sem lock próprio
+(`openCentralConnectionLocked`), chamado por ambos os pontos. Teste novo
+`TestSQLiteManager_FirstAccountantLinkCallDoesNotDeadlock` prova o roundtrip com timeout
+explícito de 5s (falha em 5,00s sem o fix, passa em 0,11s com ele). Com `ING-03` e `ING-06`
+ambos mergeados, `go test ./...` em `modules/ui_web` não produz mais nenhum panic/timeout —
+confirmado nesta estação depois do merge.
 
 Origem: achado da execução de `docs/contratos/ING-03.md`, 12/12/2026.
 
