@@ -356,8 +356,9 @@ Origem: achado da execução de `docs/contratos/ING-07.md`, 12/12/2026.
 
 #### ING-09 | Instalar o driver do Playwright no runner de CI
 
-Marco: V1 | Situação: BLOQUEIO confirmado — contrato original invalidado, aguardando novo
-contrato de migração
+Marco: V1 | Situação: concluído, aprovado e mesclado
+([PR #16](https://github.com/jeacarvalho/digna-workspace/pull/16),
+[PR #17](https://github.com/jeacarvalho/digna-workspace/pull/17))
 
 Objetivo original: instalar o driver do Playwright (v1.57.0) no runner de CI. Invalidado: a
 Microsoft descontinuou por completo o CDN usado (`*.azureedge.net` e mirrors) — **nenhuma**
@@ -385,9 +386,20 @@ Critério de aceite: a definir no novo contrato — `go test ./...` em `modules/
 mais o erro de driver ausente para nenhum teste `TestE2E_*`; nenhuma API do Playwright usada
 nos testes quebra na nova versão (confirmar por `go build`).
 
-Estado (2026-12-12): 🛑 BLOQUEIO confirmado e investigado — próximo contrato deve escrever a
-migração de import+versão acima, autorizando nominalmente editar os 7 `e2e_*_test.go` (hoje
-protegidos como somente leitura no contrato original).
+**Resultado (ING-09 v2, 12/12/2026):** o caminho recomendado foi contratado e executado —
+import trocado para `github.com/mxschmitt/playwright-go v0.6401.0` em `go.mod` e nos 4
+`e2e_*_test.go` que de fato usam o import (não 7; número corrigido após `grep`), mais um passo
+de instalação do driver adicionado ao CI. Reexecução independente dos 6 testes `TestE2E_*`
+(primeiro pelo orquestrador, depois por um revisor a frio sem contexto, ambos após uma regra
+de permissão da sessão resolver um bloqueio do classificador de modo automático que antes
+impedia essa verificação direta): 2 passam, 4 falham por causas específicas não relacionadas a
+driver (já catalogadas em `ING-10`/`ING-12`/`ING-13`), **0 ocorrências de "please install the
+driver" em qualquer um** — critério de aceite do contrato integralmente confirmado por
+reexecução independente, não só pelo relato do executor. Veredito da revisão a frio: APROVADO.
+Nota de processo registrada no próprio contrato: o PR #16 foi mesclado antes do parecer da
+revisão constar nele, violando a condição de merge que o texto mesclado registrava; o PR #17
+(só documentação) corrigiu o registro em `main` para refletir a sequência real dos eventos —
+nenhuma correção de código foi necessária como consequência.
 
 Origem: achado ao investigar a falha do job `test` no PR #11 (CRED-05), 12/12/2026 — já citado
 como pendência conhecida em `ING-01`.
