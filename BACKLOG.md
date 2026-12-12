@@ -356,30 +356,46 @@ Origem: achado da execução de `docs/contratos/ING-07.md`, 12/12/2026.
 
 #### ING-09 | Instalar o driver do Playwright no runner de CI
 
-Marco: V1 | Situação: em execução (contrato `docs/contratos/ING-09.md`)
+Marco: V1 | Situação: BLOQUEIO confirmado — contrato original invalidado, aguardando novo
+contrato de migração
 
-Objetivo: instalar o driver do Playwright (v1.57.0) no runner de CI, hoje ausente, para que os
-testes E2E que dependem dele deixem de falhar com `please install the driver (v1.57.0) first`.
-Pré-requisito de ambiente, nunca instalado neste runner — não é bug de código, nem de teste.
+Objetivo original: instalar o driver do Playwright (v1.57.0) no runner de CI. Invalidado: a
+Microsoft descontinuou por completo o CDN usado (`*.azureedge.net` e mirrors) — **nenhuma**
+versão de `playwright-go` que ainda baixe o driver desse jeito funciona, não é questão de
+escolher outra versão. O executor testou as 4 versões candidatas da lista fechada do contrato
+(`v0.6401.0`, `v0.6201.1`, `v0.6201.0`, `v0.6100.0`) e nenhuma resolve nem o `go get` (todas
+declaram o caminho de módulo `github.com/mxschmitt/playwright-go`, incompatível com o import
+atual `github.com/playwright-community/playwright-go`) — acionou BLOQUEIO corretamente, sem
+alterar nada.
 
-**Como foi achado:** ao investigar, a pedido do usuário, por que o job `test` do PR #11
-(CRED-05) continuava falhando, confirmando que não se tratava de limiar de cobertura (não existe
-nenhum no `ci.yml` — o job só roda `go test`, e seu nome inclui "com cobertura" só como rótulo).
-Já estava registrado como "fora de escopo, avaliar separadamente" desde `ING-01`, mas nunca
-tinha virado item próprio.
+Investigação do orquestrador, após o BLOQUEIO: confirmado que mesmo a versão imediatamente
+anterior à quebra de caminho de módulo (`v0.6000.0`, driver `1.60.0`, caminho correto) também
+tem o driver 404 no CDN — o problema é o CDN inteiro, não uma versão isolada. A versão mais
+recente da própria biblioteca (`v0.6401.0`, sob `github.com/mxschmitt/playwright-go`) já migrou
+para um modelo de instalação diferente (via `registry.npmjs.org` + `nodejs.org/dist`, hosts
+confirmados no ar) — "ajustar" exige migrar de qualquer forma, não é opcional.
 
-Critério de aceite: `go test ./...` em `modules/ui_web` não produz mais o erro de driver
-ausente para nenhum teste `TestE2E_*`; `scripts/dev/setup_test_env.sh` (se for essa a solução
-escolhida) ou instalação direta do driver no workflow `ci.yml`, documentada e repetível.
+**Caminho recomendado (ainda não contratado):** trocar o import para
+`github.com/mxschmitt/playwright-go` em `go.mod` e nos 7 `e2e_*_test.go`, subindo para
+`v0.6401.0` (ou versão próxima). Custo mecânico (import + versão), API do Playwright
+historicamente estável entre versões — menor custo do que trocar de biblioteca (ex. `chromedp`,
+que exigiria reescrever a automação dos 7 arquivos de teste do zero).
 
-Estado (2026-12-12): 🚧 em execução.
+Critério de aceite: a definir no novo contrato — `go test ./...` em `modules/ui_web` não produz
+mais o erro de driver ausente para nenhum teste `TestE2E_*`; nenhuma API do Playwright usada
+nos testes quebra na nova versão (confirmar por `go build`).
+
+Estado (2026-12-12): 🛑 BLOQUEIO confirmado e investigado — próximo contrato deve escrever a
+migração de import+versão acima, autorizando nominalmente editar os 7 `e2e_*_test.go` (hoje
+protegidos como somente leitura no contrato original).
 
 Origem: achado ao investigar a falha do job `test` no PR #11 (CRED-05), 12/12/2026 — já citado
 como pendência conhecida em `ING-01`.
 
 #### ING-10 | ~9 testes de `ui_web` esperam o `entity_id` opcional (fallback antigo removido)
 
-Marco: V1 | Situação: em execução (contrato `docs/contratos/ING-10.md`)
+Marco: V1 | Situação: concluído (parcial, por achado) e enviado para revisão
+([PR #14](https://github.com/jeacarvalho/digna-workspace/pull/14))
 
 Objetivo: atualizar os testes de integração de `ui_web` que ainda chamam rotas sem `entity_id`
 na query string e esperam HTTP 200 — eles datam de antes do commit `f00b296` ("Sprint 17"), que
@@ -401,9 +417,114 @@ Critério de aceite: os 9 testes acima passam a enviar `entity_id` explícito na
 passam a verde; nenhuma mudança em código de produção (`internal/handler/*.go`) — a validação
 400 é comportamento correto e intencional, fica como está.
 
-Estado (2026-12-12): 🚧 em execução.
+**Resultado real (corrigindo o relato inicial do executor, achado pela verificação
+independente do orquestrador):** 6 dos 9 testes visados foram corrigidos de verdade (grupos
+`TestSystem_HandlerRoutes/PDV_page`+`/Cash_page`, `TestSystem_NewHandlerValidation`,
+`TestSprint05_DoD`, `TestInterface_Supply`). Os outros 3, e mais um subteste que o relato do
+executor afirmava corrigido mas não estava
+(`TestPricingCalculatorIntegration/PDV_page_includes_pricing_calculator`), revelaram causas
+diferentes de `entity_id` depois do 400 resolvido — registradas como achados novos abaixo
+(`ING-12` a `ING-15`), nenhuma corrigida aqui por estar fora de escopo (exigiria tocar
+handler/template de produção). Nenhum handler alterado; sem regressão de cobertura.
+
+Estado (2026-12-12): 🔎 enviado para revisão a frio, aguardando veredito e aprovação de merge.
 
 Origem: achado ao investigar a falha do job `test` no PR #11 (CRED-05), 12/12/2026.
+
+#### ING-12 | `GetStockItemsAPI` ignora `entity_id` — sempre lista o estoque de `cooperativa_demo`
+
+Marco: V1 | Situação: novo — não iniciado
+
+Objetivo: `modules/ui_web/internal/handler/supply_handler.go:713` tem
+`entityID := "cooperativa_demo"` hardcoded em `GetStockItemsAPI` (GET), ignorando por completo
+a entidade autenticada/consultada. Mesma classe de falha que o hardening do commit `f00b296`
+corrigiu nos demais handlers — ficou essa aqui. Qualquer usuário, de qualquer entidade, que
+liste o estoque, vê os dados de `cooperativa_demo`.
+
+**Avaliação de risco do usuário (12/12/2026):** publicação atual restrita à rede local, sem
+exposição multi-tenant real agora — não é urgente, mas deve ser corrigido no próximo contrato
+de infraestrutura/segurança, antes de qualquer publicação multiusuário.
+
+Critério de aceite: a definir no contrato — `GetStockItemsAPI` passa a ler `entity_id` da
+requisição, igual aos demais handlers do mesmo arquivo; teste de regressão cobrindo duas
+entidades diferentes vendo listas diferentes.
+
+Estado (2026-12-12): 📋 novo.
+
+Origem: achado durante a execução de `ING-10`, confirmado pela verificação independente do
+orquestrador, 12/12/2026.
+
+#### ING-13 | Resposta de cadastro de item de estoque sem unidade; escala de `unit_cost` divergente
+
+Marco: V1 | Situação: novo — não iniciado
+
+Objetivo: dois achados no mesmo handler de cadastro de item de estoque
+(`supply_handler.go`, em torno das linhas 905–1038), descobertos ao investigar
+`TestUnidadesEstoque_E2E`/`TestCalculoCustoUnitario_E2E` em `ING-10`: (1) a resposta HTML do
+cadastro não inclui a unidade do item (tabela só com nome/tipo/quantidade/custo); (2) o handler
+trata `unit_cost` de entrada como reais e multiplica por 100 internamente, mas os testes (e
+possivelmente outras partes do sistema) assumem a entrada já em centavos — resultando em valores
+100x maiores que o esperado (ex.: "R$ 1500,00" onde se esperava "R$ 15,00"). Não investigado a
+fundo qual lado (handler ou convenção do restante do sistema) está correto — isso é parte do
+trabalho do contrato.
+
+Critério de aceite: a definir no contrato — decidir e documentar a convenção correta de escala
+monetária para este handler (coerente com o padrão anti-float em centavos já usado em
+`eligibility`/`core_lume`), corrigir o handler ou os testes conforme a decisão, e exibir a
+unidade na resposta do cadastro.
+
+**Achado adicional, confirmado pela revisão a frio do PR #14 (12/12/2026):**
+`TestUnidadesEstoque_E2E/Teste_5:_Cálculo_de_custo_total_com_unidade` é **intermitente mesmo
+isolado** (3 execuções seguidas: PASS, FAIL, FAIL) — a revisão não achou relação com a escolha
+do valor de teste (`test-entity` é razoável), e suspeita que a causa seja o mesmo
+`entityID` hardcoded de `ING-12` interagindo com o diretório compartilhado
+`../../data/entities` entre funções de teste. Investigar essa hipótese ao corrigir `ING-12`.
+
+Estado (2026-12-12): 📋 novo.
+
+Origem: achado durante a execução de `ING-10`, 12/12/2026.
+
+#### ING-14 | `TestSystem_HandlerRoutes`: `/` redireciona sempre para `/login`, mesmo com `entity_id`
+
+Marco: V1 | Situação: novo — não iniciado
+
+Objetivo: `DashboardHandler.HomePage` (registrada em `/`) redireciona incondicionalmente para
+`/login` (`http.StatusFound`), ignorando toda query string — diferente de `DashboardPage`
+(registrada em `/dashboard`), que é a que exige `entity_id`. Os subtestes "Dashboard root" e
+"Dashboard with entity" de `TestSystem_HandlerRoutes` falham com 404 porque o mux construído
+só por esse teste nunca registra um handler de `/login`, e o cliente HTTP padrão segue o
+redirect. Não é bug de `entity_id` — é uma decisão de teste (registrar um handler de login no
+mux do teste, ou ajustar a expectativa do teste) que precisa ser tomada deliberadamente, não
+corrigida de passagem.
+
+Critério de aceite: a definir no contrato — decidir se o teste deve esperar 302 para `/login`,
+ou se deve montar um mux mais completo com handler de login simulado.
+
+Estado (2026-12-12): 📋 novo.
+
+Origem: achado durante a execução de `ING-10`, 12/12/2026 (já estava fora de escopo desde a
+escrita do contrato, mas sem item próprio no backlog até agora).
+
+#### ING-15 | `PDVHandler.PDVPage` renderiza `pdv_simple.html`, sem o container da calculadora de preços
+
+Marco: V1 | Situação: novo — não iniciado
+
+Objetivo: `TestPricingCalculatorIntegration/PDV_page_includes_pricing_calculator` espera o
+container `pricing-calculator-container` (e o gatilho HTMX `/pdv/pricing/calculate`) na página
+de PDV — mas o handler real (`PDVHandler.PDVPage`, `pdv_handler.go:195`) renderiza
+`templates/pdv_simple.html`, que não tem nenhuma menção a "pricing" (confirmado por `grep`).
+O elemento só existe em `templates/pdv.html`, um template diferente, que não está mais no
+caminho de produção. Decidir: (a) a calculadora de preços deveria estar em `pdv_simple.html` e
+foi perdida num refactor de simplificação, ou (b) ela foi intencionalmente removida da UI
+simplificada e o teste está testando uma versão antiga da página — cada hipótese tem uma
+correção diferente (trazer o recurso de volta vs. atualizar/remover o teste).
+
+Critério de aceite: a definir no contrato, após a decisão acima.
+
+Estado (2026-12-12): 📋 novo.
+
+Origem: achado durante a execução de `ING-10`, confirmado pela verificação independente do
+orquestrador (corrige o relato do executor, que afirmava este subteste corrigido), 12/12/2026.
 
 ---
 
@@ -441,8 +562,8 @@ reclassificação de `EXP-03` (ver acima).
 
 #### GOV-02 | Unificar `distribution.AssemblyDecision` ao `governance.Decision` real
 
-Marco: V1 | Situação: em execução (contrato `docs/contratos/GOV-02.md`, branch
-`feat/gov-02-unificar-decisoes`)
+Marco: V1 | Situação: executado e aprovado na revisão a frio, enviado para merge
+([PR #13](https://github.com/jeacarvalho/digna-workspace/pull/13))
 
 Objetivo: o módulo `modules/distribution` tem seu próprio tipo `AssemblyDecision` e
 `AssemblyRepository`, usado pelo fluxo de aprovação de rateio de sobras
@@ -480,7 +601,14 @@ ampliar a investigação de "unificar duplicação de decisão" para incluir est
 implementação, não só `distribution.AssemblyDecision` — decidir se é para deletar (código morto
 sem uso) ou se tem alguma referência histórica/planejada que justifique manter.
 
-Estado (2026-12-12): 🚧 em execução.
+**Resultado:** executado conforme as 3 decisões do usuário — `FindByID`/`GetDecisionByID`
+espelhando `GetDecisionByHash`; `GovernanceAssemblyRepository` real substituindo o mock;
+`IsApproved` removido (código morto confirmado); `cadsol.go` apagado. Cobertura sem regressão
+(melhora real em `distribution`, 74,0%→78,6%, via novo teste de integração ponta a ponta com
+SQLite real). Revisão a frio independente: **APROVADO**, sem achado crítico ou importante (2
+nits não bloqueantes). Ver `docs/contratos/GOV-02.md` seção 9.
+
+Estado (2026-12-12): ✅ aprovado, aguardando aprovação de merge do usuário.
 
 Origem: descoberto pela avaliação do sistema com a skill `economia-solidaria-ideacao`,
 12/12/2026.
