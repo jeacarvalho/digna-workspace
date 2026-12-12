@@ -162,9 +162,13 @@ mudança necessária" como a seção 2 original presumia erradamente (ver seçã
 completo do executor). `Scan(&d.ID, &d.Title, &d.ContentHash, &d.Status, &decisionDate,
 &d.CreatedAt)` tenta escanear a coluna `created_at` (gravada como `INTEGER` unix por `Save`)
 direto num campo `time.Time` — falha sempre em runtime. Motivo da autorização: é o único bloqueio
-restante do critério de aceite de listagem (seção 6); o conserto é aditivo, de ~4 linhas, e
-replica o padrão já usado duas linhas abaixo no mesmo método para `decision_date`
-(`sql.NullInt64` + `time.Unix`). Exige teste cobrindo o roundtrip `Save` → `FindByEntity` (regra
+restante do critério de aceite de listagem (seção 6); o conserto é aditivo, de ~3 linhas.
+**Correção pós-revisão a frio:** o fix real escaneia `created_at` num `int64` simples (não
+`sql.NullInt64`) — e isso está certo, não é desvio: `decisions_log.created_at` é `INTEGER NOT
+NULL` (`modules/lifecycle/internal/repository/migration.go:74`), ao contrário de
+`decision_date`, que é nullable; só o padrão de conversão `time.Unix(...)` é o mesmo, não o tipo
+de scan. O texto original desta seção dizia "idêntico" de forma imprecisa. Exige teste cobrindo
+o roundtrip `Save` → `FindByEntity` (regra
 10 — este método nunca foi exercitado contra SQLite real antes deste contrato).
 
 **Somente leitura:** `modules/distribution/**` (todo o módulo); `modules/core_lume/internal/
@@ -330,8 +334,59 @@ ausente do diff nesse ponto.
   cópia scratch e confirmou que resolve, mas corretamente **não aplicou**, por estar fora da
   autorização nominal da seção 2 — `go.mod`/`go.sum` de `ui_web` seguem intocados. Registrado como
   `ING-04` em `BACKLOG.md`.
-- **Link do run de CI:** a preencher após abrir o PR.
+- **Link do run de CI:** PR #3, https://github.com/jeacarvalho/digna-workspace/pull/3, run
+  `48994704682`. `lint`, `secret-scan`, `dependency-audit` (checks obrigatórios) verdes. `test`
+  **falhou** — não por regressão deste contrato, mas por um teste pré-existente frágil e alheio
+  (`TestSQLiteFiscalAdapter_LoadEntries`, módulo `accountant_dashboard`, fora do diff deste PR),
+  achado pela revisão a frio e registrado como `ING-05` em `BACKLOG.md`. `test` não é check
+  obrigatório da branch protegida (confirmado via `gh api .../branches/main/protection`).
 
 ## 9. Parecer da revisão
 
-_(em branco — preencher após execução e revisão a frio)_
+**Veredito: APROVADO COM RESSALVAS** (revisor independente, sessão nova, sem contexto da
+execução — comandos rodados pelo próprio revisor, não aceitos por afirmação).
+
+**Achado 1 (alta) — falha nova e não catalogada na única rodada de CI real do PR:**
+`gh pr checks 3` mostra `test` falhando; o log real (`gh run view 48994704682 --job
+150697070559 --log`) mostra, além das 5 falhas E2E já conhecidas, uma sexta falha nunca
+catalogada: `TestSQLiteFiscalAdapter_LoadEntries` (`accountant_dashboard/internal/repository`),
+por depender da ordem de retorno de linhas sem `ORDER BY` explícito — SQLite não garante essa
+ordem. Confirmado não ser regressão: módulo fora do diff deste PR, passa 5/5 localmente, ausente
+das duas rodadas de CI anteriores em `main`. Não bloqueia merge (`test` não é check obrigatório),
+mas a seção 8 original deixava "a preencher" — o fechamento contra CI real nunca tinha sido feito
+de fato. **Ação tomada:** registrado como `ING-05` em `BACKLOG.md`; seção 8 acima corrigida com o
+resultado real.
+
+**Achado 2 (baixa) — lacuna de investigação, não causada por este contrato:** existe uma
+*terceira* implementação paralela do mesmo conceito de decisão/ata,
+`modules/core_lume/internal/governance/cadsol.go` (`CADSOLService`, SQL direto contra a mesma
+tabela `decisions_log`), código morto desde commits bem anteriores a este contrato, nunca
+referenciado em lugar nenhum. A seção 1 deste contrato só citava a duplicação em `distribution`
+como achado relacionado — não esta, mais próxima. **Ação tomada:** anotada em `GOV-02` (que já
+trata de duplicação de conceito de decisão) para ampliar a investigação quando esse item for
+executado.
+
+**Achado 3 (baixa) — corrigido:** o texto original da seção 2 descrevia o fix de `sqlite.go`
+como "idêntico" ao padrão de `decision_date` (`sql.NullInt64`); o fix real usa `int64` simples,
+corretamente, porque `created_at` é `NOT NULL` no schema (`decision_date` é nullable). Corrigido
+nesta revisão (ver seção 2).
+
+**Achado 4 (baixa) — corrigido:** um worktree órfão (`/tmp/opencode/gov01-baseline`, da
+investigação do `BLOQUEIO` original) ficou registrado em `git worktree list`. Removido por este
+orquestrador após o relato da revisão.
+
+**Confirmado pelo revisor, sem divergência:** diff isolado (`modules/distribution` e `go.mod`/
+`go.sum` de `ui_web` ausentes); bug de `sqlite.go` reproduzido de forma independente contra
+`main` em worktree próprio (removido ao final); `go test ./...` 100% verde em `core_lume`;
+`golangci-lint` 0 achados nos 2 módulos; `gitleaks` sem achado; `GovernanceHandler` usa SQLite
+real via `t.TempDir()`, não mock; linguagem do domínio solidário respeitada no template
+(`ContentHash` explicado como "código de verificação", sem jargão cru); ausência de controle de
+acesso por papel confirmada como herdada de `cash_handler.go`, não introduzida por este contrato;
+notas de `REGRAS_PROJETO.md` (provedor aprovado, ausência de dado real) consistentes com o
+contrato.
+
+**Telemetria mínima do método:** falhas de validação confirmadas pelo revisor: 1 (a falha de
+`test` na CI, achado 1 — mas não causada por este contrato). Escalado para ferramenta cara: não
+(ciclo todo em OpenCode/`glm-5.3-flash` como executor; este orquestrador só verificou). Revisor
+encontrou defeito real: sim (achados 1 e 2, ambos pré-existentes e alheios a este PR, não
+regressões).

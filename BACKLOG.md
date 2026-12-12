@@ -190,6 +190,33 @@ Origem: achado da execução de `docs/contratos/GOV-01.md` (seção 8), 12/12/20
 
 ---
 
+#### ING-05 | Teste frágil: `TestSQLiteFiscalAdapter_LoadEntries` depende de ordem não garantida
+
+Marco: V1 | Situação: novo
+
+Objetivo: corrigir `TestSQLiteFiscalAdapter_LoadEntries`
+(`modules/accountant_dashboard/internal/repository`), que falha de forma intermitente na CI
+(mas não localmente) porque a asserção depende da ordem de retorno das linhas de `LoadEntries`
+sem `ORDER BY` explícito na query — o SQLite não garante ordem sem isso. Observado numa rodada
+real de CI do PR de `GOV-01` (run `48994704682`, job `150697070559`): `Entry 1 Description =
+Compra de material, want 'Venda à vista'`. Confirmado não ser regressão de `GOV-01`: módulo
+inteiro ausente do diff daquele PR, teste passa 5/5 em execução local repetida, ausente das 2
+rodadas de CI anteriores em `main`.
+
+Correção provável: adicionar `ORDER BY` explícito (por `id` ou `entry_date`) na query de
+`LoadEntries`, ou remover a dependência de ordem da asserção do teste (comparar por conjunto, não
+por índice).
+
+Critério de aceite: `TestSQLiteFiscalAdapter_LoadEntries` passa de forma consistente em
+execuções repetidas (`go test -count=10`), sem depender de ordem implícita do SQLite.
+
+Estado (2026-12-12): 📋 novo — descoberto pela revisão a frio de `GOV-01` ao inspecionar o log
+real de CI (não aparecia nos testes locais do executor nem do orquestrador).
+
+Origem: achado da revisão a frio de `docs/contratos/GOV-01.md` (seção 9), 12/12/2026.
+
+---
+
 ### Épico GOV | Governança e autogestão
 
 > Nasce da avaliação do sistema feita com a skill `economia-solidaria-ideacao` (12/12/2026):
@@ -198,8 +225,8 @@ Origem: achado da execução de `docs/contratos/GOV-01.md` (seção 8), 12/12/20
 
 #### GOV-01 | Tela de registro e consulta de decisões de assembleia
 
-Marco: V1 | Situação: executado, aguardando revisão a frio e merge (branch
-`feat/gov-01-decisoes-assembleia`)
+Marco: V1 | Situação: revisão a frio concluída (APROVADO COM RESSALVAS), aguardando merge
+(PR #3, branch `feat/gov-01-decisoes-assembleia`)
 
 Objetivo: expor em `ui_web` o `governance.Service` já existente em `core_lume`
 (`RecordDecision`, `UpdateDecisionStatus`, e um método novo de listagem, `ListDecisions`),
@@ -213,8 +240,12 @@ Estado (2026-12-12): ✅ executado por OpenCode/`glm-5.3-flash` (aprovado nomina
 `REGRAS_PROJETO.md` seção 2 para esta fase do projeto). Achou e corrigiu, com emenda aprovada,
 um bug real pré-existente em `sqlite.go` (`FindByEntity` nunca funcionou em runtime — scan de
 `created_at` incompatível). Achou e **não** corrigiu (fora de autorização) um segundo bug
-pré-existente em `go.mod` de `ui_web`, registrado como `ING-04`. Aguardando revisão a frio antes
-do merge.
+pré-existente em `go.mod` de `ui_web`, registrado como `ING-04`. Revisão a frio (independente,
+sem contexto da execução) rodou tudo de novo: **APROVADO COM RESSALVAS** — achou uma falha nova
+não catalogada na CI real do PR, alheia a este contrato (`TestSQLiteFiscalAdapter_LoadEntries`,
+registrada como `ING-05`), e uma terceira implementação duplicada do conceito de decisão/ata
+(`cadsol.go`, anotada em `GOV-02`). Nenhum dos dois é regressão deste contrato. Ver
+`docs/contratos/GOV-01.md` seção 9 para o parecer completo.
 
 Origem: achado da avaliação do sistema com a skill `economia-solidaria-ideacao`, 12/12/2026 —
 reclassificação de `EXP-03` (ver acima).
@@ -241,6 +272,16 @@ SQLite. Isso significa que hoje, mesmo com `GOV-01` pronto, o fluxo completo de 
 → aprovar em assembleia → executar rateio → gerar lançamento contábil" não sobrevive a um
 restart do processo. Avaliar se `GOV-02` deve cobrir isso também ou se merece um item `ING`
 próprio (persistência é infraestrutura, não só governança) — decisão de quem priorizar.
+
+**Segundo achado relacionado, descoberto pela revisão a frio de `GOV-01` (12/12/2026):** existe
+uma *terceira* implementação paralela do mesmo conceito de decisão/ata —
+`modules/core_lume/internal/governance/cadsol.go` (`CADSOLService`, com seu próprio
+`DecisionStatus`/`DecisionRecord`, SQL direto contra a mesma tabela `decisions_log`). É código
+morto (nenhuma referência em lugar nenhum, confirmado por `grep`), existente desde antes de
+qualquer contrato desta migração — não foi criado por `GOV-01`. Quando `GOV-02` for executado,
+ampliar a investigação de "unificar duplicação de decisão" para incluir esta terceira
+implementação, não só `distribution.AssemblyDecision` — decidir se é para deletar (código morto
+sem uso) ou se tem alguma referência histórica/planejada que justifique manter.
 
 Estado (2026-12-12): 📋 novo — descoberto pela avaliação do sistema com a skill
 `economia-solidaria-ideacao`, não por execução de contrato.
